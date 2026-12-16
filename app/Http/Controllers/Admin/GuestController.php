@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guest;
+use App\Models\WeddingSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -66,16 +67,53 @@ class GuestController extends Controller
 
         $validated['invitation_code'] = $this->generateInvitationCode();
 
-        Guest::create($validated);
+        $guest = Guest::create($validated);
 
+        // Open the new guest's detail page so the admin can copy/share
+        // the personalized invitation message immediately.
         return redirect()
-            ->route('admin.guests.index')
-            ->with('success', 'Guest created successfully.');
+            ->route('admin.guests.show', $guest)
+            ->with('success', 'Guest created successfully. Invitation message is ready to share.');
     }
 
     public function show(Guest $guest)
     {
-        return view('admin.guests.show', compact('guest'));
+        $settings = WeddingSetting::where('is_public', true)
+            ->pluck('setting_value', 'setting_key');
+
+        // Build the message in the controller so it is always available
+        // to the Blade view, even when some wedding settings are empty.
+        $personalInvitationUrl = route('invitation.show', ['code' => $guest->invitation_code]);
+        $groomName = $settings->get('groom_name_km') ?: $settings->get('groom_name_en', '');
+        $brideName = $settings->get('bride_name_km') ?: $settings->get('bride_name_en', '');
+        $weddingDateText = '';
+        if ($settings->get('wedding_date')) {
+            try {
+                $weddingDateText = \Illuminate\Support\Carbon::parse($settings->get('wedding_date'))
+                    ->locale('km')->translatedFormat('l ទី d ខែ F ឆ្នាំ Y');
+            } catch (\Throwable $e) {
+                $weddingDateText = (string) $settings->get('wedding_date');
+            }
+        }
+        $venue = $settings->get('wedding_venue', '');
+        $welcomeText = $settings->get('welcome_message_km')
+            ?: 'យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។';
+
+        $invitationMessageKm = "សូមគោរពអញ្ជើញ {$guest->full_name} 💍\n\n{$welcomeText}";
+        if ($groomName || $brideName) {
+            $invitationMessageKm .= "\n\nកូនប្រុស {$groomName} និង កូនស្រី {$brideName}";
+        }
+        if ($weddingDateText) {
+            $invitationMessageKm .= "\n\n📅 កាលបរិច្ឆេទ៖ {$weddingDateText}";
+        }
+        if ($venue) {
+            $invitationMessageKm .= "\n📍 ទីតាំង៖ {$venue}";
+        }
+        $invitationMessageKm .= "\n\n🔗 សូមចុចតំណភ្ជាប់ខាងក្រោម ដើម្បីទស្សនាធៀបអញ្ជើញផ្ទាល់ខ្លួន៖\n{$personalInvitationUrl}";
+
+        return view('admin.guests.show', compact(
+            'guest', 'settings', 'personalInvitationUrl', 'invitationMessageKm'
+        ));
     }
 
     public function edit(Guest $guest)
