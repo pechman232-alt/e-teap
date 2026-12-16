@@ -87,5 +87,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Admin Logout
         Route::post('/logout', [AuthController::class, 'logout'])
             ->name('logout');
+
+        // Add this route OUTSIDE the admin/auth middleware groups:
+Route::get('/invitation/{code}', [WeddingHomeController::class, 'invitation'])
+    ->where('code', '[A-Za-z0-9-]+')
+    ->name('wedding.invitation');
+            
     });
+
 });
