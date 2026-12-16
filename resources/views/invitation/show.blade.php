@@ -191,9 +191,37 @@ img{max-width:100%}
  .guest-panel,.family-card,.event,.qr-panel{break-inside:avoid}
 }
 
-    </style>
+    
+/* Wedding music control */
+.music-toggle{
+    position:fixed;right:22px;bottom:22px;z-index:10001;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-width:54px;min-height:54px;padding:0 17px;
+    border:1px solid rgba(229,209,166,.9);border-radius:999px;
+    color:#fffdf6;background:linear-gradient(135deg,#1e4d3e,#0d261e);
+    box-shadow:0 10px 30px rgba(13,38,30,.28);
+    font:500 12px 'Noto Sans Khmer',sans-serif;cursor:pointer;
+}
+.music-toggle .music-icon{width:20px;height:20px;display:grid;place-items:center;font-size:17px}
+.music-toggle.is-playing .music-icon{animation:musicPulse 1.5s ease-in-out infinite}
+@keyframes musicPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media(max-width:700px){.music-toggle{right:14px;bottom:14px;min-height:48px;min-width:48px;padding:0 14px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.music-toggle,.music-toggle .music-icon{animation:none;transition:none}}
+
+</style>
 </head>
 <body>
+
+<audio id="weddingMusic" preload="none" loop>
+    <source src="{{ asset('audio/wedding-song.mp3') }}" type="audio/mpeg">
+</audio>
+
+<button type="button" class="music-toggle" id="musicToggle"
+        aria-label="Play wedding music" aria-pressed="false" title="Play / Pause music">
+    <span class="music-icon" id="musicIcon" aria-hidden="true">♫</span>
+    <span id="musicLabel">បើកតន្ត្រី</span>
+</button>
+
 @php
     $heroImage = isset($coverPhoto) && $coverPhoto ? \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) : (isset($couplePhotos) && $couplePhotos->isNotEmpty() ? \Illuminate\Support\Facades\Storage::url($couplePhotos->first()->file_path) : null);
     $heroImageStyle = $heroImage ? "url('" . $heroImage . "')" : "linear-gradient(135deg,#294b3d,#a58b5c)";
@@ -415,16 +443,60 @@ img{max-width:100%}
 (function () {
     const cover = document.getElementById('openingCover');
     const openButton = document.getElementById('openInvitationButton');
-    if (!cover || !openButton) return;
-    document.body.classList.add('invitation-locked');
-    openButton.addEventListener('click', function () {
-        cover.classList.add('is-opening');
-        document.body.classList.remove('invitation-locked');
-        window.setTimeout(function () {
-            cover.remove();
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        }, 760);
-    });
+    const weddingMusic = document.getElementById('weddingMusic');
+    const musicToggle = document.getElementById('musicToggle');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicLabel = document.getElementById('musicLabel');
+
+    function updateMusicButton(isPlaying) {
+        if (!musicToggle) return;
+        musicToggle.classList.toggle('is-playing', isPlaying);
+        musicToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        musicToggle.setAttribute('aria-label', isPlaying ? 'Pause wedding music' : 'Play wedding music');
+        if (musicIcon) musicIcon.textContent = isPlaying ? 'Ⅱ' : '♫';
+        if (musicLabel) musicLabel.textContent = isPlaying ? 'បិទតន្ត្រី' : 'បើកតន្ត្រី';
+    }
+
+    async function playWeddingMusic() {
+        if (!weddingMusic) return;
+        try {
+            await weddingMusic.play();
+            updateMusicButton(true);
+        } catch (error) {
+            updateMusicButton(false);
+            console.warn('Wedding music could not be played. Check public/audio/wedding-song.mp3.', error);
+        }
+    }
+
+    function pauseWeddingMusic() {
+        if (!weddingMusic) return;
+        weddingMusic.pause();
+        updateMusicButton(false);
+    }
+
+    if (musicToggle && weddingMusic) {
+        musicToggle.addEventListener('click', function () {
+            if (weddingMusic.paused) playWeddingMusic();
+            else pauseWeddingMusic();
+        });
+        weddingMusic.addEventListener('ended', function () { updateMusicButton(false); });
+        weddingMusic.addEventListener('pause', function () { updateMusicButton(false); });
+        weddingMusic.addEventListener('play', function () { updateMusicButton(true); });
+    }
+
+    if (cover && openButton) {
+        document.body.classList.add('invitation-locked');
+        openButton.addEventListener('click', function () {
+            // Audio play is requested directly from the user's tap.
+            playWeddingMusic();
+            cover.classList.add('is-opening');
+            document.body.classList.remove('invitation-locked');
+            window.setTimeout(function () {
+                cover.remove();
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }, 760);
+        });
+    }
 })();
 </script>
 
