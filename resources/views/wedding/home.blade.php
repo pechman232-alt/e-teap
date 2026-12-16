@@ -1305,22 +1305,43 @@
             margin:0 18px 14px;
         }
         .welcome-photos {
-            position:relative; width:100%; height:clamp(250px,43vw,390px);
-            margin:0; display:block; overflow:hidden;
-            background:#e8e0d2;
+            position:relative;
+            width:100%;
+            height:clamp(390px,62vw,680px);
+            margin:0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            overflow:hidden;
+            background:#eee7dc;
             border-bottom:5px solid #d5b77d;
-            clip-path:ellipse(105% 100% at 50% 0%);
+            /* Keep the full portrait visible; never cut off heads or the dress. */
+            clip-path:ellipse(112% 100% at 50% 0%);
         }
         .welcome-photo {
-            position:absolute; inset:0; height:100%;
-            padding:0; border:0; background:transparent; overflow:hidden;
+            position:absolute;
+            inset:0;
+            height:100%;
+            width:100%;
+            padding:0;
+            border:0;
+            background:#eee7dc;
+            overflow:hidden;
+            display:flex;
+            align-items:center;
+            justify-content:center;
         }
         .welcome-photo img {
-            display:block; width:100%; height:100%;
-            object-fit:cover; object-position:center 30%;
-            filter:saturate(.92); transition:transform .8s ease;
+            display:block;
+            width:100%;
+            height:100%;
+            object-fit:contain;
+            object-position:center center;
+            background:#eee7dc;
+            filter:saturate(.96);
+            transition:none;
         }
-        .welcome-photo img:hover { transform:scale(1.035); }
+        .welcome-photo img:hover { transform:none; }
         .welcome-photo + .welcome-photo { display:none; }
         .welcome-names-km {
             position:relative; z-index:2;
@@ -1379,7 +1400,7 @@
             .welcome-card { width:min(100%,420px); }
             .welcome-kicker { padding-top:20px; font-size:17px; }
             .welcome-title { font-size:15px; margin-bottom:10px; }
-            .welcome-photos { height:clamp(220px,62vw,300px); }
+            .welcome-photos { height:clamp(360px,105vw,520px); }
             .welcome-names-km { font-size:15px; margin-top:12px; }
             .welcome-names-en { font-size:29px; }
             .welcome-date { font-size:18px; }
@@ -1389,7 +1410,7 @@
         @media(max-height:700px) {
             .welcome-gate { align-items:flex-start; }
             .welcome-card { margin:auto; }
-            .welcome-photos { height:230px; }
+            .welcome-photos { height:clamp(340px,58vh,480px); }
             .welcome-kicker { padding-top:16px; }
             .welcome-title { margin-bottom:8px; }
             .welcome-message { margin-bottom:10px; }
@@ -1558,27 +1579,8 @@
         @endif
 
         @if(!empty($inviteeName))
-            <div class="invitee-greeting" style="
-                width:100%;
-                max-width:560px;
-                margin:18px auto 10px;
-                padding:14px clamp(12px,3vw,22px);
-                border:1px solid #d9c29b;
-                border-radius:8px;
-                background:linear-gradient(135deg,#f8f4e9,#fffdf8);
-                color:#25483a;
-                font-family:'Noto Sans Khmer',sans-serif;
-                font-size:clamp(13px,3.6vw,16px);
-                font-weight:600;
-                line-height:1.9;
-                letter-spacing:0;
-                text-align:center;
-                overflow-wrap:anywhere;
-                box-shadow:0 5px 16px rgba(54,65,48,.06);
-            ">
-                សូមគោរពអញ្ជើញ៖
-                <strong style="color:#805b25;font-weight:800;text-shadow:none;">{{ $inviteeName }}</strong>
-                <span aria-hidden="true">💍❤️</span>
+            <div class="invitee-greeting" style="margin:18px auto 10px;padding:12px 20px;max-width:560px;border-top:1px solid rgba(217,194,155,.8);border-bottom:1px solid rgba(217,194,155,.8);color:#f7e6c7;font-size:15px;letter-spacing:.3px;">
+                សូមគោរពអញ្ជើញ៖ <strong>{{ $inviteeName }}</strong>
             </div>
         @endif
 
