@@ -1400,10 +1400,119 @@
             .welcome-gate,.open-invitation,.welcome-photo img { transition:none; }
         }
 
+
+        /* ===== Premium Home + Wedding Music Player ===== */
+        .hero {
+            min-height: 680px;
+            height: min(92svh, 940px);
+            max-height: 940px;
+            border-bottom: 4px solid var(--gold);
+        }
+        .hero-content {
+            width: min(100%, 1000px);
+            padding: 100px 28px 65px;
+        }
+        .hero-content .eyebrow {
+            display: inline-block;
+            color: #f0dfb8;
+            font-size: 11px;
+            letter-spacing: 3px;
+            line-height: 2;
+        }
+        .hero h1 {
+            margin: 28px auto 22px;
+            max-width: 950px;
+            text-wrap: balance;
+            text-shadow: 0 8px 35px rgba(0,0,0,.38);
+        }
+        .hero .date {
+            box-shadow: 0 8px 28px rgba(0,0,0,.12);
+        }
+        .hero .outline-button {
+            margin-top: 38px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .music-toggle {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 9998;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 54px;
+            min-height: 54px;
+            padding: 0 17px;
+            border: 1px solid rgba(229,209,166,.9);
+            border-radius: 999px;
+            color: #fffdf6;
+            background: linear-gradient(135deg,#1e4d3e,#0d261e);
+            box-shadow: 0 10px 30px rgba(13,38,30,.28);
+            font: 500 12px 'Noto Sans Khmer',sans-serif;
+            cursor: pointer;
+            transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+        }
+        .music-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 34px rgba(13,38,30,.36);
+        }
+        .music-toggle:focus-visible {
+            outline: 3px solid #d9bd80;
+            outline-offset: 4px;
+        }
+        .music-toggle .music-icon {
+            width: 20px;
+            height: 20px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+        .music-toggle.is-playing .music-icon {
+            animation: musicPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes musicPulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+        @media(max-width:700px) {
+            .hero {
+                min-height: 620px;
+                height: 88svh;
+            }
+            .hero-content { padding: 88px 20px 48px; }
+            .hero h1 { font-size: clamp(39px,10vw,64px); }
+            .music-toggle {
+                right: 14px;
+                bottom: 14px;
+                min-height: 48px;
+                min-width: 48px;
+                padding: 0 14px;
+                font-size: 11px;
+            }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .music-toggle, .music-toggle .music-icon { animation:none; transition:none; }
+        }
+
 </style>
 </head>
 
 <body class="invitation-locked">
+
+<audio id="weddingMusic" preload="none" loop>
+    <source src="{{ asset('audio/wedding-song.mp3') }}" type="audio/mpeg">
+</audio>
+<button type="button" class="music-toggle" id="musicToggle"
+        aria-label="Play wedding music" aria-pressed="false" title="Play / Pause music">
+    <span class="music-icon" id="musicIcon" aria-hidden="true">♫</span>
+    <span id="musicLabel">បើកតន្ត្រី</span>
+</button>
+
 
 <div class="welcome-gate" id="welcomeGate" role="dialog" aria-modal="true" aria-label="Wedding invitation welcome">
     <div class="welcome-card">
@@ -1449,8 +1558,27 @@
         @endif
 
         @if(!empty($inviteeName))
-            <div class="invitee-greeting" style="margin:18px auto 10px;padding:12px 20px;max-width:560px;border-top:1px solid rgba(217,194,155,.8);border-bottom:1px solid rgba(217,194,155,.8);color:#f7e6c7;font-size:15px;letter-spacing:.3px;">
-                សូមគោរពអញ្ជើញ៖ <strong>{{ $inviteeName }}</strong>
+            <div class="invitee-greeting" style="
+                width:100%;
+                max-width:560px;
+                margin:18px auto 10px;
+                padding:14px clamp(12px,3vw,22px);
+                border:1px solid #d9c29b;
+                border-radius:8px;
+                background:linear-gradient(135deg,#f8f4e9,#fffdf8);
+                color:#25483a;
+                font-family:'Noto Sans Khmer',sans-serif;
+                font-size:clamp(13px,3.6vw,16px);
+                font-weight:600;
+                line-height:1.9;
+                letter-spacing:0;
+                text-align:center;
+                overflow-wrap:anywhere;
+                box-shadow:0 5px 16px rgba(54,65,48,.06);
+            ">
+                សូមគោរពអញ្ជើញ៖
+                <strong style="color:#805b25;font-weight:800;text-shadow:none;">{{ $inviteeName }}</strong>
+                <span aria-hidden="true">💍❤️</span>
             </div>
         @endif
 
@@ -1869,11 +1997,54 @@
     }
 
 
-    // Welcome cover: unlock and reveal the full wedding invitation on click.
+    // Wedding music: browsers require a user gesture before audio can play.
+    const weddingMusic = document.getElementById('weddingMusic');
+    const musicToggle = document.getElementById('musicToggle');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicLabel = document.getElementById('musicLabel');
+
+    function updateMusicButton(isPlaying) {
+        if (!musicToggle) return;
+        musicToggle.classList.toggle('is-playing', isPlaying);
+        musicToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        musicToggle.setAttribute('aria-label', isPlaying ? 'Pause wedding music' : 'Play wedding music');
+        if (musicIcon) musicIcon.textContent = isPlaying ? 'Ⅱ' : '♫';
+        if (musicLabel) musicLabel.textContent = isPlaying ? 'បិទតន្ត្រី' : 'បើកតន្ត្រី';
+    }
+
+    async function playWeddingMusic() {
+        if (!weddingMusic) return;
+        try {
+            await weddingMusic.play();
+            updateMusicButton(true);
+        } catch (error) {
+            updateMusicButton(false);
+            console.warn('Wedding music could not be played. Check public/audio/wedding-song.mp3.', error);
+        }
+    }
+
+    function pauseWeddingMusic() {
+        if (!weddingMusic) return;
+        weddingMusic.pause();
+        updateMusicButton(false);
+    }
+
+    if (musicToggle && weddingMusic) {
+        musicToggle.addEventListener('click', () => {
+            if (weddingMusic.paused) playWeddingMusic();
+            else pauseWeddingMusic();
+        });
+        weddingMusic.addEventListener('ended', () => updateMusicButton(false));
+        weddingMusic.addEventListener('pause', () => updateMusicButton(false));
+        weddingMusic.addEventListener('play', () => updateMusicButton(true));
+    }
+
+    // Open invitation and start music from this explicit user gesture.
     const welcomeGate = document.getElementById('welcomeGate');
     const openInvitationBtn = document.getElementById('openInvitationBtn');
     if (welcomeGate && openInvitationBtn) {
         openInvitationBtn.addEventListener('click', () => {
+            playWeddingMusic();
             welcomeGate.classList.add('is-opening');
             document.body.classList.remove('invitation-locked');
             window.setTimeout(() => {
