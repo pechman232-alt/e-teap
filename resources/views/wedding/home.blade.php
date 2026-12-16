@@ -1305,22 +1305,46 @@
             margin:0 18px 14px;
         }
         .welcome-photos {
-            position:relative; width:100%; height:clamp(250px,43vw,390px);
-            margin:0; display:block; overflow:hidden;
-            background:#e8e0d2;
+            position:relative;
+            width:100%;
+            height:clamp(360px,58vw,680px);
+            max-height:72svh;
+            min-height:340px;
+            margin:0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            overflow:hidden;
+            background:#eee8dd;
             border-bottom:5px solid #d5b77d;
-            clip-path:ellipse(105% 100% at 50% 0%);
+            /* Keep the portrait fully visible on every screen size. */
+            clip-path:none;
         }
         .welcome-photo {
-            position:absolute; inset:0; height:100%;
-            padding:0; border:0; background:transparent; overflow:hidden;
+            position:absolute;
+            inset:0;
+            width:100%;
+            height:100%;
+            padding:0;
+            border:0;
+            background:#eee8dd;
+            overflow:hidden;
+            display:flex;
+            align-items:center;
+            justify-content:center;
         }
         .welcome-photo img {
-            display:block; width:100%; height:100%;
-            object-fit:cover; object-position:center 30%;
-            filter:saturate(.92); transition:transform .8s ease;
+            display:block;
+            width:100%;
+            height:100%;
+            max-width:100%;
+            object-fit:contain;
+            object-position:center center;
+            background:#eee8dd;
+            filter:saturate(.96);
+            transition:none;
         }
-        .welcome-photo img:hover { transform:scale(1.035); }
+        .welcome-photo img:hover { transform:none; }
         .welcome-photo + .welcome-photo { display:none; }
         .welcome-names-km {
             position:relative; z-index:2;
@@ -1379,9 +1403,13 @@
             .welcome-card { width:min(100%,420px); }
             .welcome-kicker { padding-top:20px; font-size:17px; }
             .welcome-title { font-size:15px; margin-bottom:10px; }
-            .welcome-photos { height:clamp(220px,62vw,300px); }
+            .welcome-photos {
+                height:clamp(360px,112vw,560px);
+                max-height:68svh;
+                min-height:320px;
+            }
             .welcome-names-km { font-size:15px; margin-top:12px; }
-            .welcome-names-en { font-size:29px; }
+            .welcome-names-en { font-size:clamp(23px,7vw,29px); line-height:1.15; overflow-wrap:anywhere; }
             .welcome-date { font-size:18px; }
             .welcome-message { font-size:11px; margin-bottom:14px; }
             .open-invitation { width:calc(100% - 44px); min-height:50px; margin-bottom:22px; font-size:12px; }
@@ -1389,7 +1417,11 @@
         @media(max-height:700px) {
             .welcome-gate { align-items:flex-start; }
             .welcome-card { margin:auto; }
-            .welcome-photos { height:230px; }
+            .welcome-photos {
+                height:clamp(300px,54svh,440px);
+                max-height:58svh;
+                min-height:280px;
+            }
             .welcome-kicker { padding-top:16px; }
             .welcome-title { margin-bottom:8px; }
             .welcome-message { margin-bottom:10px; }
