@@ -1,0 +1,404 @@
+@extends('layouts.admin')
+
+@section('title', 'Dashboard')
+
+@push('styles')
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 26px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .dashboard-subtitle {
+        color: #78716c;
+        font-size: 13px;
+        margin-top: 7px;
+    }
+
+    .welcome-banner {
+        background: linear-gradient(120deg, #b7791f, #d9a85b);
+        color: white;
+        border-radius: 18px;
+        padding: 30px;
+        margin-bottom: 25px;
+    }
+
+    .welcome-banner h2 {
+        font-size: 23px;
+        margin: 0 0 10px;
+    }
+
+    .welcome-banner p {
+        font-size: 13px;
+        margin: 0;
+        opacity: .95;
+    }
+
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .dashboard-stat {
+        background: white;
+        border: 1px solid #eee;
+        padding: 23px;
+        border-radius: 15px;
+        min-width: 0;
+    }
+
+    .dashboard-stat-icon {
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+
+    .dashboard-stat-label {
+        color: #78716c;
+        font-size: 12px;
+    }
+
+    .dashboard-stat-value {
+        font-size: 27px;
+        font-weight: 800;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .dashboard-panel {
+        background: white;
+        border: 1px solid #eee;
+        padding: 23px;
+        border-radius: 15px;
+        min-width: 0;
+    }
+
+    .dashboard-panel h3 {
+        font-size: 16px;
+        margin: 0 0 18px;
+    }
+
+    .dashboard-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .dashboard-table th,
+    .dashboard-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #f0eeeb;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .dashboard-table th {
+        color: #78716c;
+        font-weight: 600;
+        background: #faf9f7;
+    }
+
+    .dashboard-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #f5e2c5;
+        color: #8a5a16;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .dashboard-empty {
+        color: #a8a29e;
+        text-align: center;
+        padding: 25px 10px;
+        font-size: 13px;
+    }
+
+    .dashboard-link {
+        color: #a66b18;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .dashboard-link:hover {
+        text-decoration: underline;
+    }
+
+    @media(max-width: 1000px) {
+        .dashboard-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 650px) {
+        .dashboard-header {
+            align-items: flex-start;
+        }
+
+        .dashboard-header h1 {
+            font-size: 21px;
+        }
+
+        .welcome-banner {
+            padding: 22px;
+        }
+
+        .welcome-banner h2 {
+            font-size: 19px;
+        }
+
+        .dashboard-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .dashboard-stat {
+            padding: 16px;
+        }
+
+        .dashboard-stat-value {
+            font-size: 23px;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .dashboard-panel {
+            padding: 17px;
+        }
+    }
+
+    @media(max-width: 360px) {
+        .dashboard-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+@endpush
+
+@section('content')
+
+<div class="dashboard-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="dashboard-subtitle">
+            ផ្ទាំងគ្រប់គ្រងកម្មវិធីអាពាហ៍ពិពាហ៍
+        </p>
+    </div>
+</div>
+
+<section class="welcome-banner">
+    <h2>Welcome to Wedding Admin 💍</h2>
+    <p>Manage your wedding guests, events and photo gallery in one place.</p>
+</section>
+
+<section class="dashboard-stats">
+
+    <div class="dashboard-stat">
+        <div class="dashboard-stat-icon">♙</div>
+        <div class="dashboard-stat-label">Total Guests</div>
+        <div class="dashboard-stat-value">
+            {{ number_format($totalGuests) }}
+        </div>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="dashboard-stat-icon">✓</div>
+        <div class="dashboard-stat-label">Confirmed Guests</div>
+        <div class="dashboard-stat-value">
+            {{ number_format($confirmedGuests) }}
+        </div>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="dashboard-stat-icon">▧</div>
+        <div class="dashboard-stat-label">Total Photos</div>
+        <div class="dashboard-stat-value">
+            {{ number_format($totalPhotos) }}
+        </div>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="dashboard-stat-icon">◷</div>
+        <div class="dashboard-stat-label">Pending Photos</div>
+        <div class="dashboard-stat-value">
+            {{ number_format($pendingPhotos) }}
+        </div>
+    </div>
+
+</section>
+
+<section class="dashboard-grid">
+
+    <div class="dashboard-panel">
+        <h3>Guest Overview</h3>
+
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Guests</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Confirmed</td>
+                        <td>{{ number_format($confirmedGuests) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Pending</td>
+                        <td>{{ number_format($pendingGuests) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Declined</td>
+                        <td>{{ number_format($declinedGuests) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Checked In</td>
+                        <td>{{ number_format($checkedInGuests) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p style="margin-top:15px;">
+            <a class="dashboard-link" href="{{ route('admin.guests.index') }}">
+                View All Guests →
+            </a>
+        </p>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Photo Gallery Overview</h3>
+
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <tbody>
+                    <tr>
+                        <td>Total Photos</td>
+                        <td>{{ number_format($totalPhotos) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Pending Approval</td>
+                        <td>{{ number_format($pendingPhotos) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Approved</td>
+                        <td>{{ number_format($approvedPhotos) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p style="margin-top:15px;">
+            <a class="dashboard-link" href="{{ route('admin.photos.index') }}">
+                Manage Photos →
+            </a>
+        </p>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Recent Guests</h3>
+
+        @if($recentGuests->isNotEmpty())
+            <div class="dashboard-table-wrap">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Guests</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($recentGuests as $guest)
+                            <tr>
+                                <td>{{ $guest->full_name }}</td>
+                                <td>{{ $guest->guest_count }}</td>
+                                <td>
+                                    <span class="dashboard-badge">
+                                        {{ ucfirst($guest->rsvp_status) }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="dashboard-empty">
+                No guests registered yet.
+            </div>
+        @endif
+
+        <a class="dashboard-link" href="{{ route('admin.guests.index') }}">
+            View Guest Management →
+        </a>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Upcoming Wedding Events</h3>
+
+        @if($upcomingEvents->isNotEmpty())
+            <div class="dashboard-table-wrap">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($upcomingEvents as $event)
+                            <tr>
+                                <td>
+                                    {{ $event->title_en ?: $event->title_km }}
+                                </td>
+                                <td>
+                                    {{ $event->starts_at->format('d M Y, H:i') }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="dashboard-empty">
+                No upcoming published events.
+            </div>
+        @endif
+
+        <a class="dashboard-link" href="{{ route('admin.events.index') }}">
+            Manage Wedding Events →
+        </a>
+    </div>
+
+</section>
+
+@endsection

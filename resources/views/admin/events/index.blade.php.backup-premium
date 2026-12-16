@@ -1,0 +1,320 @@
+@extends('layouts.admin')
+
+@section('title', 'Wedding Events')
+
+@push('styles')
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .page-subtitle {
+        color: #78716c;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .btn-primary {
+        display: inline-block;
+        background: #b7791f;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .event-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+
+    .event-stat {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .event-stat-label {
+        color: #78716c;
+        font-size: 12px;
+    }
+
+    .event-stat-value {
+        font-size: 26px;
+        font-weight: 800;
+        margin-top: 10px;
+    }
+
+    .event-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .event-card-header {
+        padding: 22px;
+        border-bottom: 1px solid #eee;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .event-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    .event-table th,
+    .event-table td {
+        padding: 15px 18px;
+        text-align: left;
+        border-bottom: 1px solid #f1f0ee;
+        font-size: 12px;
+    }
+
+    .event-table th {
+        color: #78716c;
+        background: #faf9f7;
+        font-weight: 700;
+    }
+
+    .event-title-km {
+        font-weight: 700;
+        color: #292524;
+    }
+
+    .event-title-en {
+        color: #78716c;
+        margin-top: 5px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .published {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .draft {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .action-link {
+        color: #8a5a16;
+        text-decoration: none;
+        font-weight: 700;
+        margin-right: 10px;
+    }
+
+    .delete-button {
+        border: 0;
+        background: none;
+        color: #dc2626;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+        color: #78716c;
+        font-size: 13px;
+    }
+
+    .alert-success {
+        background: #dcfce7;
+        color: #166534;
+        padding: 13px 16px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+        .page-header {
+            align-items: flex-start;
+        }
+
+        .page-header h1 {
+            font-size: 20px;
+        }
+
+        .event-stats {
+            gap: 8px;
+        }
+
+        .event-stat {
+            padding: 13px;
+        }
+
+        .event-stat-value {
+            font-size: 21px;
+        }
+
+        .btn-primary {
+            padding: 10px 12px;
+            white-space: nowrap;
+        }
+    }
+</style>
+@endpush
+
+@section('content')
+
+<div class="page-header">
+    <div>
+        <h1>Wedding Events</h1>
+        <p class="page-subtitle">
+            គ្រប់គ្រងកម្មវិធី និងកាលវិភាគអាពាហ៍ពិពាហ៍
+        </p>
+    </div>
+
+    <a href="{{ route('admin.events.create') }}" class="btn-primary">
+        + Add Event
+    </a>
+</div>
+
+@if(session('success'))
+    <div class="alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
+<div class="event-stats">
+    <div class="event-stat">
+        <div class="event-stat-label">Total Events</div>
+        <div class="event-stat-value">{{ $totalEvents }}</div>
+    </div>
+
+    <div class="event-stat">
+        <div class="event-stat-label">Published Events</div>
+        <div class="event-stat-value">{{ $publishedEvents }}</div>
+    </div>
+
+    <div class="event-stat">
+        <div class="event-stat-label">Draft Events</div>
+        <div class="event-stat-value">{{ $draftEvents }}</div>
+    </div>
+</div>
+
+<div class="event-card">
+    <div class="event-card-header">
+        Wedding Event List
+    </div>
+
+    <div class="table-wrap">
+        <table class="event-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Event Name</th>
+                    <th>Date & Time</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($events as $event)
+                    <tr>
+                        <td>{{ $event->id }}</td>
+
+                        <td>
+                            <div class="event-title-km">
+                                {{ $event->title_km }}
+                            </div>
+                            <div class="event-title-en">
+                                {{ $event->title_en ?: '—' }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ $event->starts_at?->format('d M Y') ?? '—' }}
+                            <br>
+                            {{ $event->starts_at?->format('h:i A') ?? '' }}
+                        </td>
+
+                        <td>{{ $event->location ?: '—' }}</td>
+
+                        <td>
+                            @if($event->is_published)
+                                <span class="status published">Published</span>
+                            @else
+                                <span class="status draft">Draft</span>
+                            @endif
+                        </td>
+
+                        <td>
+                            <a class="action-link"
+                               href="{{ route('admin.events.show', $event) }}">
+                                View
+                            </a>
+
+                            <a class="action-link"
+                               href="{{ route('admin.events.edit', $event) }}">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ route('admin.events.destroy', $event) }}"
+                                  style="display:inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this event?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="delete-button">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div style="font-size:35px;margin-bottom:12px;">💍</div>
+                                <strong>No Wedding Events Yet</strong>
+                                <p style="margin-top:8px;">
+                                    ចុច Add Event ដើម្បីបង្កើតកម្មវិធីថ្មី។
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div style="padding:18px;">
+        {{ $events->links() }}
+    </div>
+</div>
+
+@endsection

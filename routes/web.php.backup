@@ -1,0 +1,66 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\GuestController;
+use App\Http\Controllers\Admin\WeddingEventController;
+use App\Http\Controllers\Admin\WeddingSettingController;
+use App\Http\Controllers\Admin\PhotoController;
+
+Route::get('/', function () {
+    return view('wedding.home');
+});
+
+// Admin Authentication
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    Route::middleware('guest')->group(function () {
+
+        Route::get('/login', [AuthController::class, 'showLogin'])
+            ->name('login');
+
+        Route::post('/login', [AuthController::class, 'login'])
+            ->name('login.submit');
+    });
+
+    Route::middleware(['auth', 'admin'])->group(function () {
+
+        // Dashboard
+        Route::get('/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
+
+        // Guest Management
+        Route::resource('guests', GuestController::class);
+
+        Route::post('/guests/{guest}/check-in', [GuestController::class, 'checkIn'])
+            ->name('guests.check-in');
+
+        // Wedding Events Management
+        Route::resource('events', WeddingEventController::class);
+
+        // Wedding Settings Management
+        Route::get('/settings', [WeddingSettingController::class, 'index'])
+            ->name('settings.index');
+
+        Route::put('/settings', [WeddingSettingController::class, 'update'])
+            ->name('settings.update');
+
+        // Admin Logout
+        Route::post('/logout', [AuthController::class, 'logout'])
+            ->name('logout');
+
+        // Photo Gallery Management
+Route::get('/photos', [PhotoController::class, 'index'])
+    ->name('photos.index');
+
+Route::post('/photos/{photo}/approve', [PhotoController::class, 'approve'])
+    ->name('photos.approve');
+
+Route::post('/photos/{photo}/reject', [PhotoController::class, 'reject'])
+    ->name('photos.reject');
+
+Route::delete('/photos/{photo}', [PhotoController::class, 'destroy'])
+    ->name('photos.destroy');
+    });
+});

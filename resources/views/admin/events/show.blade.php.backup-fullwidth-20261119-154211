@@ -1,0 +1,266 @@
+@extends('layouts.admin')
+
+@section('title', 'Wedding Event Details')
+
+@push('styles')
+<style>
+    .details-page {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+    .details-header h1 {
+        font-size: 24px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .details-header p {
+        color: #78716c;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .details-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 15px;
+        padding: 28px;
+        margin-bottom: 20px;
+    }
+
+    .event-title {
+        font-size: 25px;
+        font-weight: 800;
+        color: #292524;
+        margin-bottom: 8px;
+    }
+
+    .event-subtitle {
+        font-size: 16px;
+        color: #78716c;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 15px;
+    }
+
+    .published {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .draft {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .section-title {
+        font-size: 15px;
+        font-weight: 800;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 14px;
+        margin-bottom: 20px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+    }
+
+    .info-label {
+        color: #78716c;
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .info-value {
+        font-size: 14px;
+        font-weight: 700;
+        color: #292524;
+        overflow-wrap: anywhere;
+    }
+
+    .description {
+        font-size: 14px;
+        line-height: 1.8;
+        white-space: pre-line;
+        color: #44403c;
+    }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 11px 18px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .btn-edit {
+        background: #b7791f;
+        color: white;
+    }
+
+    .btn-back {
+        background: #f5f5f4;
+        color: #57534e;
+    }
+
+    @media(max-width: 650px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .details-card {
+            padding: 18px;
+        }
+
+        .details-header h1 {
+            font-size: 20px;
+        }
+    }
+</style>
+@endpush
+
+@section('content')
+<div class="details-page">
+
+    <div class="details-header">
+        <div>
+            <h1>Wedding Event Details</h1>
+            <p>ព័ត៌មានលម្អិតអំពីកម្មវិធីអាពាហ៍ពិពាហ៍</p>
+        </div>
+
+        <div class="actions">
+            <a href="{{ route('admin.events.index') }}" class="btn btn-back">
+                ← Back
+            </a>
+
+            <a href="{{ route('admin.events.edit', $event) }}" class="btn btn-edit">
+                ✎ Edit Event
+            </a>
+        </div>
+    </div>
+
+    <div class="details-card">
+        <div class="event-title">{{ $event->title_km }}</div>
+
+        <div class="event-subtitle">
+            {{ $event->title_en ?: 'No English title' }}
+        </div>
+
+        <span class="status {{ $event->is_published ? 'published' : 'draft' }}">
+            {{ $event->is_published ? 'Published' : 'Draft' }}
+        </span>
+    </div>
+
+    <div class="details-card">
+        <div class="section-title">
+            Event Information | ព័ត៌មានកម្មវិធី
+        </div>
+
+        <div class="info-grid">
+            <div>
+                <div class="info-label">Event Name (Khmer)</div>
+                <div class="info-value">{{ $event->title_km }}</div>
+            </div>
+
+            <div>
+                <div class="info-label">Event Name (English)</div>
+                <div class="info-value">{{ $event->title_en ?: '-' }}</div>
+            </div>
+        </div>
+
+        <div style="margin-top:25px;">
+            <div class="info-label">Description (Khmer)</div>
+            <div class="description">
+                {{ $event->description_km ?: 'មិនទាន់មានការពិពណ៌នា' }}
+            </div>
+        </div>
+
+        <div style="margin-top:25px;">
+            <div class="info-label">Description (English)</div>
+            <div class="description">
+                {{ $event->description_en ?: 'No description available' }}
+            </div>
+        </div>
+    </div>
+
+    <div class="details-card">
+        <div class="section-title">
+            Schedule & Location | កាលវិភាគ និងទីតាំង
+        </div>
+
+        <div class="info-grid">
+            <div>
+                <div class="info-label">Start Date & Time</div>
+                <div class="info-value">
+                    {{ $event->starts_at ? $event->starts_at->format('d M Y, h:i A') : '-' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="info-label">End Date & Time</div>
+                <div class="info-value">
+                    {{ $event->ends_at ? $event->ends_at->format('d M Y, h:i A') : '-' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="info-label">Location</div>
+                <div class="info-value">{{ $event->location ?: '-' }}</div>
+            </div>
+
+            <div>
+                <div class="info-label">Sort Order</div>
+                <div class="info-value">{{ $event->sort_order }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="details-card">
+        <div class="section-title">System Information</div>
+
+        <div class="info-grid">
+            <div>
+                <div class="info-label">Created At</div>
+                <div class="info-value">
+                    {{ $event->created_at?->format('d M Y, h:i A') ?? '-' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="info-label">Last Updated</div>
+                <div class="info-value">
+                    {{ $event->updated_at?->format('d M Y, h:i A') ?? '-' }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+@endsection
