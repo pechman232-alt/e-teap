@@ -52,9 +52,22 @@
         .actions form { margin:0; }
         .alert { padding:13px 16px; border-radius:9px; margin-bottom:18px; background:#e8f7ed; color:#21864a; font-size:13px; }
         .error { background:#ffeded; color:#c0392b; }
-        .pagination { margin-top:20px; }
-        .pagination nav { display:flex; justify-content:space-between; }
-        .pagination a, .pagination span { padding:7px 11px; color:#80551b; text-decoration:none; font-size:12px; }
+        /* Laravel pagination: keep SVG arrows and controls compact */
+        .pagination { margin-top:20px; width:100%; overflow-x:auto; }
+        .pagination nav { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        .pagination nav > div { display:flex; align-items:center; gap:4px; }
+        .pagination nav svg { width:16px !important; height:16px !important; max-width:16px; max-height:16px; display:inline-block; }
+        .pagination nav a,
+        .pagination nav span { display:inline-flex; align-items:center; justify-content:center; min-width:32px; min-height:32px; padding:6px 10px; border-radius:7px; color:#80551b; text-decoration:none; font-size:12px; line-height:1.2; }
+        .pagination nav a:hover { background:#f5e2c5; }
+        .pagination nav [aria-current="page"] span { background:#b7791f; color:#fff; }
+        .pagination nav [aria-disabled="true"] span { color:#b9b1a5; }
+        .pagination nav p { margin:0; color:#888; font-size:12px; }
+        .pagination nav button { min-width:32px; min-height:32px; padding:6px 10px; border:0; border-radius:7px; background:#faf8f4; color:#80551b; font:inherit; }
+        @media(max-width:650px) {
+            .pagination nav { justify-content:center; }
+            .pagination nav > div { flex-wrap:wrap; justify-content:center; }
+        }
         @media(max-width:800px) {
             .container { padding:18px; }
             .stats { grid-template-columns:repeat(2,1fr); gap:10px; }
@@ -163,13 +176,13 @@
                         <td>{{ $guest->invitation_code ?: '—' }}</td>
                         <td>
                             @if($guest->invitation_code)
-                                @php($personalLink = route('wedding.home', ['to' => $guest->full_name]) . '#home')
+                                @php($personalLink = route('wedding.home', ['to' => $guest->full_name]))
                                 <div class="actions">
                                     <button type="button" class="btn btn-light"
                                             data-invitation-link="{{ $personalLink }}"
                                             onclick="copyGuestInvitation(this)">Copy Link</button>
                                     <a class="btn btn-light"
-                                       href="https://t.me/share/url?url={{ urlencode($personalLink) }}&text={{ urlencode('Wedding invitation for ' . $guest->full_name) }}"
+                                       href="https://t.me/share/url?url={{ urlencode($personalLink) }}&text={{ urlencode('សូមគោរពអញ្ជើញ ' . $guest->full_name . ' 💍✨') }}"
                                        target="_blank" rel="noopener">Telegram</a>
                                 </div>
                             @else
