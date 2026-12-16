@@ -163,7 +163,7 @@
                         <td>{{ $guest->invitation_code ?: '—' }}</td>
                         <td>
                             @if($guest->invitation_code)
-                                @php($personalLink = route('invitation.show', ['code' => $guest->invitation_code]))
+                                @php($personalLink = route('wedding.home', ['to' => $guest->full_name]) . '#home')
                                 <div class="actions">
                                     <button type="button" class="btn btn-light"
                                             data-invitation-link="{{ $personalLink }}"

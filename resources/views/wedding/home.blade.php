@@ -1448,6 +1448,12 @@
             </div>
         @endif
 
+        @if(!empty($inviteeName))
+            <div class="invitee-greeting" style="margin:18px auto 10px;padding:12px 20px;max-width:560px;border-top:1px solid rgba(217,194,155,.8);border-bottom:1px solid rgba(217,194,155,.8);color:#f7e6c7;font-size:15px;letter-spacing:.3px;">
+                សូមគោរពអញ្ជើញ៖ <strong>{{ $inviteeName }}</strong>
+            </div>
+        @endif
+
         <p class="welcome-message">
             {{ $settings->get('welcome_message_km', 'ដោយក្តីសោមនស្សរីករាយ សូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាអធិបតីក្នុងពិធីមង្គលការរបស់យើងខ្ញុំ។') }}
             <br><span class="english">You are joyfully invited to celebrate our special day.</span>

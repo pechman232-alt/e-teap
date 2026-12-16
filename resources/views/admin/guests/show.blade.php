@@ -69,27 +69,7 @@
             </div>
         @endif
 
-        @php($personalInvitationUrl = $personalInvitationUrl ?? route('invitation.show', ['code' => $guest->invitation_code]))
-        @php($invitationMessageKm = $invitationMessageKm ?? "សូមគោរពអញ្ជើញ {$guest->full_name} 💍\n\nយើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។\n\n🔗 {$personalInvitationUrl}")
-
-
-        <section style="background:#fffdf8;border:1px solid #eadfc9;padding:22px;border-radius:12px;margin-bottom:25px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-                <div>
-                    <div class="label">AUTO-GENERATED INVITATION MESSAGE</div>
-                    <strong style="font-size:16px;color:#80551b;">សារអញ្ជើញភ្ញៀវ / Ready to Share</strong>
-                </div>
-                <span style="font-size:11px;color:#21864a;background:#e8f7ed;padding:6px 10px;border-radius:20px;">Generated automatically</span>
-            </div>
-            <textarea id="invitationMessage" readonly rows="9" style="width:100%;padding:14px;border:1px solid #e7e0d5;border-radius:9px;background:#fff;color:#29251f;font:14px/1.9 'Battambang',sans-serif;resize:vertical;">{{ $invitationMessageKm }}</textarea>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                <button type="button" class="btn gold" onclick="copyInvitationMessage()">Copy Message</button>
-                <a class="btn light" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ urlencode($personalInvitationUrl) }}&text={{ urlencode($invitationMessageKm) }}">Share Telegram</a>
-                <a class="btn light" target="_blank" rel="noopener" href="https://wa.me/?text={{ urlencode($invitationMessageKm) }}">Share WhatsApp</a>
-                <button type="button" class="btn light" onclick="shareInvitationMessage()">More Share Options</button>
-            </div>
-            <p style="font-size:11px;color:#888;margin:12px 0 0;">សារនេះបង្កើតដោយស្វ័យប្រវត្តិ ប៉ុន្តែមិនផ្ញើទៅភ្ញៀវដោយស្វ័យប្រវត្តិទេ។ អ្នកអាចចម្លង ឬចុច Share ដោយខ្លួនឯង។</p>
-        </section>
+        @php($personalInvitationUrl = route('wedding.home', ['to' => $guest->full_name]) . '#home')
 
         <div style="text-align:center;background:#faf8f4;padding:22px;border-radius:12px;margin-bottom:25px;">
             <div class="label">PERSONALIZED INVITATION LINK</div>
@@ -197,33 +177,7 @@
 @push('scripts')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-    const invitationUrl = @json(route('invitation.show', ['code' => $guest->invitation_code]));
-
-    function copyInvitationMessage() {
-        const message = document.getElementById('invitationMessage').value;
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(message).then(() => alert('Invitation message copied!'));
-        } else {
-            const field = document.getElementById('invitationMessage');
-            field.focus();
-            field.select();
-            document.execCommand('copy');
-            alert('Invitation message copied!');
-        }
-    }
-
-    async function shareInvitationMessage() {
-        const message = document.getElementById('invitationMessage').value;
-        if (navigator.share) {
-            try {
-                await navigator.share({ title: 'Wedding Invitation', text: message, url: invitationUrl });
-            } catch (error) {
-                if (error.name !== 'AbortError') alert('Unable to open sharing options. Please copy the message.');
-            }
-        } else {
-            copyInvitationMessage();
-        }
-    }
+    const invitationUrl = @json(route('wedding.home', ['to' => $guest->full_name]) . '#home');
 
     function copyPersonalInvitation() {
         const input = document.getElementById('personalInvitationUrl');
