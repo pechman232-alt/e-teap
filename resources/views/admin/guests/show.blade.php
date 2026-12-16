@@ -70,7 +70,7 @@
         @endif
 
         @php($personalInvitationUrl = route('wedding.home', ['to' => $guest->full_name]))
-@php($invitationMessage = "សូមគោរពអញ្ជើញ {$guest->full_name} ចូលរួមក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។ សូមអញ្ជើញចុចតំណភ្ជាប់ខាងក្រោម ដើម្បីទស្សនាធៀបអាពាហ៍ពិពាហ៍៖\n{$personalInvitationUrl}\n\nសូមអរគុណ!")
+@php($invitationMessage = "សូមគោរពអញ្ជើញ {$guest->full_name} 💍✨\n\nយើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍របស់៖\n\nឡុន ពេជ្រ & ជួប សុខធីតា ❤️\n\n📅 ថ្ងៃអាទិត្យ ទី០៣ ខែមករា ឆ្នាំ២០២៧\n🕟 វេលាម៉ោង ៤:៣០ ល្ងាច\n📍 ភូមិព្រៃទប់ ឃុំបឹងសាលាខាងជើង ស្រុកកំពង់ត្រាច ខេត្តកំពត\n\nសូមចុចលើតំណភ្ជាប់ខាងក្រោមដើម្បីបើកធៀបការផ្ទាល់ខ្លួនរបស់លោកអ្នក៖\n{$personalInvitationUrl}\n\nសូមអរគុណដ៏ជ្រាលជ្រៅទុកជាមុន! 🙏💐")
 
         <div style="text-align:center;background:#faf8f4;padding:22px;border-radius:12px;margin-bottom:25px;">
             <div class="label">PERSONALIZED INVITATION LINK</div>
