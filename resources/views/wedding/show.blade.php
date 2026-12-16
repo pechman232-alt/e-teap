@@ -84,8 +84,8 @@ img{max-width:100%}
 .hero-cta:hover{background:#c49a52;color:#17251f}
 .hero-scroll{position:absolute;bottom:17px;left:0;right:0;z-index:3;text-align:center;color:#fff8e9;font-size:9px;letter-spacing:2px;text-transform:uppercase}
 
-/* Opening invitation cover */
-.opening-cover{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px 16px;background:#13251e;overflow-y:auto;overscroll-behavior:contain;transition:opacity .75s ease,visibility .75s ease}
+/* Opening invitation cover - responsive and scroll-safe */
+.opening-cover{position:fixed;inset:0;z-index:10000;display:grid;align-items:start;justify-items:center;padding:clamp(12px,2.5vh,28px) 14px;background:#13251e;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transition:opacity .75s ease,visibility .75s ease}
 .opening-cover:before{content:"";position:absolute;inset:-24px;background-image:var(--opening-bg);background-size:cover;background-position:center 35%;filter:blur(18px) brightness(.34);transform:scale(1.08)}
 .opening-cover:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(28,56,43,.15),rgba(5,16,12,.62))}
 .opening-card{position:relative;z-index:1;width:min(100%,410px);max-height:calc(100dvh - 36px);overflow:auto;padding:10px;border:1px solid #d5b875;border-radius:5px;background:linear-gradient(145deg,#d7bd80,#fff3d4 35%,#b58a43);box-shadow:0 28px 90px rgba(0,0,0,.48),0 0 0 6px rgba(220,190,125,.12);transform:translateY(0) scale(1);transition:transform .85s cubic-bezier(.2,.75,.2,1),opacity .6s ease}
@@ -159,9 +159,11 @@ img{max-width:100%}
  .event-time{min-height:68px;font-size:15px}.event-title{font-size:12px}.event-title .english{font-size:14px}
  .event-detail,.event-description{font-size:10px}
 }
-@media(max-width:420px){
- .opening-cover{padding:14px 12px}.opening-card{width:min(100%,360px);max-height:calc(100dvh - 28px);padding:7px}
- .opening-card-inner{padding:19px 14px 17px}.opening-photo img{max-height:34svh}
+@media(max-width:700px){
+ .opening-cover{padding:12px 10px}
+ .opening-card{width:min(100%,460px);padding:7px}
+ .opening-card-inner{padding:clamp(15px,4vw,22px) clamp(12px,3.5vw,18px)}
+ .opening-photo img{max-height:42svh}
  .opening-recipient{margin:12px 0}.opening-button{min-height:46px;font-size:11px}
  .hero-nav{display:block;text-align:center;padding-top:12px}
  .hero-brand{display:block;max-width:100%;font-size:17px;margin-bottom:8px}
@@ -174,6 +176,16 @@ img{max-width:100%}
  .gallery-grid{grid-template-columns:1fr}.gallery-card img{max-height:none}
  .hero-frame{width:94vw;height:72svh;height:72dvh}.hero-copy{padding:18px 12px}
  .hero-names{font-size:30px}.hero-links a{font-size:7px}
+}
+@media(max-height:520px){
+ .opening-cover{padding:8px}
+ .opening-card{width:min(100%,760px)}
+ .opening-card-inner{padding:12px}
+ .opening-photo img{max-height:36svh}
+ .opening-heading{margin-bottom:8px}
+ .opening-names-km{margin-top:8px}
+ .opening-recipient{margin:8px 0;padding:7px}
+ .opening-button{min-height:42px}
 }
 @media(max-height:650px) and (max-width:700px){
  .cinematic-hero{min-height:650px}.hero-frame{height:520px}
@@ -191,37 +203,9 @@ img{max-width:100%}
  .guest-panel,.family-card,.event,.qr-panel{break-inside:avoid}
 }
 
-    
-/* Wedding music control */
-.music-toggle{
-    position:fixed;right:22px;bottom:22px;z-index:10001;
-    display:inline-flex;align-items:center;justify-content:center;gap:10px;
-    min-width:54px;min-height:54px;padding:0 17px;
-    border:1px solid rgba(229,209,166,.9);border-radius:999px;
-    color:#fffdf6;background:linear-gradient(135deg,#1e4d3e,#0d261e);
-    box-shadow:0 10px 30px rgba(13,38,30,.28);
-    font:500 12px 'Noto Sans Khmer',sans-serif;cursor:pointer;
-}
-.music-toggle .music-icon{width:20px;height:20px;display:grid;place-items:center;font-size:17px}
-.music-toggle.is-playing .music-icon{animation:musicPulse 1.5s ease-in-out infinite}
-@keyframes musicPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-@media(max-width:700px){.music-toggle{right:14px;bottom:14px;min-height:48px;min-width:48px;padding:0 14px;font-size:11px}}
-@media(prefers-reduced-motion:reduce){.music-toggle,.music-toggle .music-icon{animation:none;transition:none}}
-
-</style>
+    </style>
 </head>
 <body>
-
-<audio id="weddingMusic" preload="none" loop>
-    <source src="{{ asset('audio/wedding-song.mp3') }}" type="audio/mpeg">
-</audio>
-
-<button type="button" class="music-toggle" id="musicToggle"
-        aria-label="Play wedding music" aria-pressed="false" title="Play / Pause music">
-    <span class="music-icon" id="musicIcon" aria-hidden="true">♫</span>
-    <span id="musicLabel">បើកតន្ត្រី</span>
-</button>
-
 @php
     $heroImage = isset($coverPhoto) && $coverPhoto ? \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) : (isset($couplePhotos) && $couplePhotos->isNotEmpty() ? \Illuminate\Support\Facades\Storage::url($couplePhotos->first()->file_path) : null);
     $heroImageStyle = $heroImage ? "url('" . $heroImage . "')" : "linear-gradient(135deg,#294b3d,#a58b5c)";
@@ -443,60 +427,16 @@ img{max-width:100%}
 (function () {
     const cover = document.getElementById('openingCover');
     const openButton = document.getElementById('openInvitationButton');
-    const weddingMusic = document.getElementById('weddingMusic');
-    const musicToggle = document.getElementById('musicToggle');
-    const musicIcon = document.getElementById('musicIcon');
-    const musicLabel = document.getElementById('musicLabel');
-
-    function updateMusicButton(isPlaying) {
-        if (!musicToggle) return;
-        musicToggle.classList.toggle('is-playing', isPlaying);
-        musicToggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
-        musicToggle.setAttribute('aria-label', isPlaying ? 'Pause wedding music' : 'Play wedding music');
-        if (musicIcon) musicIcon.textContent = isPlaying ? 'Ⅱ' : '♫';
-        if (musicLabel) musicLabel.textContent = isPlaying ? 'បិទតន្ត្រី' : 'បើកតន្ត្រី';
-    }
-
-    async function playWeddingMusic() {
-        if (!weddingMusic) return;
-        try {
-            await weddingMusic.play();
-            updateMusicButton(true);
-        } catch (error) {
-            updateMusicButton(false);
-            console.warn('Wedding music could not be played. Check public/audio/wedding-song.mp3.', error);
-        }
-    }
-
-    function pauseWeddingMusic() {
-        if (!weddingMusic) return;
-        weddingMusic.pause();
-        updateMusicButton(false);
-    }
-
-    if (musicToggle && weddingMusic) {
-        musicToggle.addEventListener('click', function () {
-            if (weddingMusic.paused) playWeddingMusic();
-            else pauseWeddingMusic();
-        });
-        weddingMusic.addEventListener('ended', function () { updateMusicButton(false); });
-        weddingMusic.addEventListener('pause', function () { updateMusicButton(false); });
-        weddingMusic.addEventListener('play', function () { updateMusicButton(true); });
-    }
-
-    if (cover && openButton) {
-        document.body.classList.add('invitation-locked');
-        openButton.addEventListener('click', function () {
-            // Audio play is requested directly from the user's tap.
-            playWeddingMusic();
-            cover.classList.add('is-opening');
-            document.body.classList.remove('invitation-locked');
-            window.setTimeout(function () {
-                cover.remove();
-                window.scrollTo({ top: 0, behavior: 'instant' });
-            }, 760);
-        });
-    }
+    if (!cover || !openButton) return;
+    document.body.classList.add('invitation-locked');
+    openButton.addEventListener('click', function () {
+        cover.classList.add('is-opening');
+        document.body.classList.remove('invitation-locked');
+        window.setTimeout(function () {
+            cover.remove();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }, 760);
+    });
 })();
 </script>
 
