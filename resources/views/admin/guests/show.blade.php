@@ -69,7 +69,8 @@
             </div>
         @endif
 
-        @php($personalInvitationUrl = route('wedding.home', ['to' => $guest->full_name]) . '#home')
+        @php($personalInvitationUrl = route('wedding.home', ['to' => $guest->full_name]))
+@php($invitationMessage = "សូមគោរពអញ្ជើញ {$guest->full_name} ចូលរួមក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។ សូមអញ្ជើញចុចតំណភ្ជាប់ខាងក្រោម ដើម្បីទស្សនាធៀបអាពាហ៍ពិពាហ៍៖\n{$personalInvitationUrl}\n\nសូមអរគុណ!")
 
         <div style="text-align:center;background:#faf8f4;padding:22px;border-radius:12px;margin-bottom:25px;">
             <div class="label">PERSONALIZED INVITATION LINK</div>
@@ -77,8 +78,9 @@
                 <input id="personalInvitationUrl" type="text" readonly value="{{ $personalInvitationUrl }}"
                        style="flex:1;min-width:220px;padding:12px;border:1px solid #e7e2d9;border-radius:9px;background:#fff;color:#514438;">
                 <button type="button" class="btn gold" onclick="copyPersonalInvitation()">Copy Link</button>
+                <button type="button" class="btn light" onclick="copyInvitationMessage()">Copy Message</button>
                 <a class="btn light" target="_blank" rel="noopener"
-                   href="https://t.me/share/url?url={{ urlencode($personalInvitationUrl) }}&text={{ urlencode('Wedding invitation for ' . $guest->full_name) }}">Share Telegram</a>
+                   href="https://t.me/share/url?url={{ urlencode($personalInvitationUrl) }}&text={{ urlencode($invitationMessage) }}">Share Telegram</a>
             </div>
             <div class="label" style="margin-top:20px;">GUEST INVITATION QR CODE</div>
             <div id="guestQrCode" style="display:flex;justify-content:center;margin:15px auto;"></div>
@@ -177,18 +179,38 @@
 @push('scripts')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-    const invitationUrl = @json(route('wedding.home', ['to' => $guest->full_name]) . '#home');
+    const invitationUrl = @json($personalInvitationUrl);
+    const invitationMessage = @json($invitationMessage);
+
+    async function copyText(text, successMessage) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const temporaryInput = document.createElement('textarea');
+                temporaryInput.value = text;
+                temporaryInput.style.position = 'fixed';
+                temporaryInput.style.opacity = '0';
+                document.body.appendChild(temporaryInput);
+                temporaryInput.select();
+                document.execCommand('copy');
+                temporaryInput.remove();
+            }
+            alert(successMessage);
+        } catch (error) {
+            alert('Copy failed. Please copy manually.');
+        }
+    }
+
+    function copyInvitationMessage() {
+        copyText(invitationMessage, 'Invitation message copied!');
+    }
 
     function copyPersonalInvitation() {
         const input = document.getElementById('personalInvitationUrl');
         input.select();
         input.setSelectionRange(0, 99999);
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(input.value).then(() => alert('Invitation link copied!'));
-        } else {
-            document.execCommand('copy');
-            alert('Invitation link copied!');
-        }
+        copyText(input.value, 'Invitation link copied!');
     }
     if (typeof QRCode !== 'undefined') {
         new QRCode(document.getElementById('guestQrCode'), {
