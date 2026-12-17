@@ -985,7 +985,7 @@ img {
 
                 <figure class="venue-map-frame">
                     <img
-                        src="{{ asset('images/wedding-venue-map.png') }}"
+                        src="{{ asset('images/aba-wedding-qr.webp') }}"
                         alt="ផែនទីណែនាំផ្លូវទៅកាន់ទីតាំងប្រារព្ធពិធីអាពាហ៍ពិពាហ៍"
                         class="venue-map-image"
                         loading="lazy">
