@@ -17,1519 +17,600 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Sans+Khmer:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        :root {
-            --ivory: #f8f4ed;
-            --cream: #fffdf9;
-            --gold: #b58a4b;
-            --gold-light: #d9c29b;
-            --brown: #514438;
-            --muted: #8b7d6d;
-            --line: #e8ddcc;
-        }
 
-        * { box-sizing: border-box; }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            margin: 0;
-            background: var(--ivory);
-            color: var(--brown);
-            font-family: 'Noto Sans Khmer', sans-serif;
-            font-weight: 300;
-        }
-
-        a { color: inherit; text-decoration: none; }
-
-        .english {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-        }
-
-        .topbar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 5;
-            display: flex;
-            justify-content: center;
-            padding: 25px 16px;
-            color: white;
-        }
-
-        .topbar-inner {
-            width: min(1100px, 100%);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .brand {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 25px;
-            letter-spacing: 3px;
-        }
-
-        .nav {
-            display: flex;
-            gap: 25px;
-            font-size: 12px;
-            letter-spacing: 1px;
-        }
-
-        .nav a { opacity: .9; }
-        .nav a:hover { color: #f0d8ad; }
-
-        .hero {
-            min-height: 760px;
-            height: 100vh;
-            max-height: 1000px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            overflow: hidden;
-            background:
-                linear-gradient(180deg, rgba(25,20,16,.45), rgba(25,20,16,.30)),
-                @if($coverPhoto)
-                    url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}')
-                @else
-                    linear-gradient(135deg, #8d7963, #c9b69a)
-                @endif
-                center/cover no-repeat;
-        }
-
-        .hero::after {
-            content: '';
-            position: absolute;
-            inset: 18px;
-            border: 1px solid rgba(255,255,255,.45);
-            pointer-events: none;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 1;
-            color: white;
-            padding: 35px 20px;
-            max-width: 850px;
-        }
-
-        .eyebrow {
-            font-size: 11px;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-        }
-
-        .hero h1 {
-            font-family: 'Cormorant Garamond', serif;
-            font-weight: 400;
-            font-size: clamp(55px, 10vw, 105px);
-            line-height: .95;
-            margin: 35px 0 15px;
-        }
-
-        .hero .ampersand {
-            color: #ead5ae;
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 45px;
-            font-style: italic;
-        }
-
-        .hero .date {
-            margin-top: 35px;
-            font-size: 13px;
-            letter-spacing: 3px;
-        }
-
-        .outline-button {
-            display: inline-block;
-            margin-top: 35px;
-            border: 1px solid rgba(255,255,255,.8);
-            padding: 13px 28px;
-            font-size: 11px;
-            letter-spacing: 2px;
-            transition: .25s;
-        }
-
-        .outline-button:hover {
-            background: white;
-            color: var(--brown);
-        }
-
-        .section {
-            padding: 100px 22px;
-        }
-
-        .container {
-            width: min(1080px, 100%);
-            margin: auto;
-        }
-
-        .section-heading {
-            text-align: center;
-            margin-bottom: 48px;
-        }
-
-        .section-heading .overline {
-            color: var(--gold);
-            letter-spacing: 4px;
-            font-size: 10px;
-            text-transform: uppercase;
-        }
-
-        .section-heading h2 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(38px, 6vw, 55px);
-            font-weight: 400;
-            margin: 12px 0;
-        }
-
-        .section-heading p {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 2;
-        }
-
-        .intro {
-            background: var(--cream);
-            text-align: center;
-        }
-
-        .intro-message {
-            max-width: 650px;
-            margin: auto;
-            line-height: 2.2;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .couple-names {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 35px;
-            margin: 35px 0;
-            flex-wrap: wrap;
-        }
-
-        .couple-name {
-            min-width: 180px;
-        }
-
-        .couple-name h3 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 37px;
-            font-weight: 400;
-            margin: 8px 0;
-            color: var(--brown);
-        }
-
-        .couple-name p {
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .couple-and {
-            font-family: 'Cormorant Garamond', serif;
-            color: var(--gold);
-            font-size: 48px;
-            font-style: italic;
-        }
-
-        .countdown {
-            background: #eee5d8;
-            text-align: center;
-        }
-
-        .countdown-grid {
-            display: flex;
-            justify-content: center;
-            gap: clamp(18px, 6vw, 65px);
-            flex-wrap: wrap;
-        }
-
-        .count-item strong {
-            display: block;
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 55px;
-            font-weight: 400;
-            color: var(--gold);
-        }
-
-        .count-item span {
-            font-size: 11px;
-            color: var(--muted);
-            letter-spacing: 2px;
-        }
-
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-        }
-
-        .gallery-item {
-            overflow: hidden;
-            background: #e9dfd1;
-            aspect-ratio: 4 / 5;
-        }
-
-        .gallery-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform .5s;
-        }
-
-        .gallery-item:hover img { transform: scale(1.05); }
-
-        .empty-gallery {
-            grid-column: 1 / -1;
-            padding: 55px 20px;
-            border: 1px dashed var(--gold-light);
-            text-align: center;
-            color: var(--muted);
-            line-height: 2;
-        }
-
-        .events {
-            background: var(--cream);
-        }
-
-        .event-list {
-            max-width: 750px;
-            margin: auto;
-        }
-
-        .event-card {
-            display: grid;
-            grid-template-columns: 125px 1fr;
-            gap: 25px;
-            padding: 25px 0;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .event-time {
-            color: var(--gold);
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 25px;
-        }
-
-        .event-card h3 {
-            margin: 0 0 8px;
-            font-size: 17px;
-            font-weight: 500;
-        }
-
-        .event-card p {
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.9;
-            margin: 4px 0;
-        }
-
-        .venue {
-            text-align: center;
-        }
-
-        .venue-box {
-            max-width: 700px;
-            margin: auto;
-            padding: 45px 25px;
-            border: 1px solid var(--gold-light);
-            background: var(--cream);
-        }
-
-        .venue-name {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 35px;
-            margin: 12px 0;
-        }
-
-        .gold-button {
-            display: inline-block;
-            background: var(--gold);
-            color: white;
-            padding: 13px 27px;
-            margin-top: 20px;
-            font-size: 11px;
-            letter-spacing: 1.5px;
-        }
-
-        .gold-button:hover { background: #96703b; }
-
-        .rsvp {
-            text-align: center;
-            background: #eee5d8;
-        }
-
-        .rsvp p {
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 2;
-        }
-
-        .rsvp-form {
-            max-width: 620px;
-            margin: 35px auto 0;
-            padding: 35px;
-            background: var(--cream);
-            border: 1px solid var(--line);
-            text-align: left;
-        }
-
-        .form-group { margin-bottom: 22px; }
-
-        .form-group > label {
-            display: block;
-            margin-bottom: 9px;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .form-group input:not([type="radio"]),
-        .form-group select {
-            width: 100%;
-            min-height: 48px;
-            padding: 12px 14px;
-            border: 1px solid var(--line);
-            border-radius: 2px;
-            background: white;
-            color: var(--brown);
-            font: inherit;
-            font-size: 13px;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: 2px solid var(--gold-light);
-            border-color: var(--gold);
-        }
-
-        .attendance-options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .attendance-option {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 14px;
-            background: white;
-            border: 1px solid var(--line);
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .attendance-option input { accent-color: var(--gold); }
-
-        .rsvp-submit {
-            width: 100%;
-            border: 0;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .rsvp-success, .rsvp-error {
-            max-width: 620px;
-            margin: 20px auto;
-            padding: 18px;
-            line-height: 2;
-            font-size: 13px;
-            text-align: center;
-        }
-
-        .rsvp-success {
-            background: #edf5ec;
-            color: #315d37;
-            border: 1px solid #c8dfc7;
-        }
-
-        .rsvp-error {
-            background: #fff0ed;
-            color: #a13b2d;
-            border: 1px solid #efc9c2;
-        }
-
-        .form-error {
-            display: block;
-            margin-top: 6px;
-            color: #b33b30;
-            font-size: 11px;
-        }
-
-        .honeypot {
-            position: absolute;
-            left: -9999px;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-        }
-
-        footer {
-            background: #40362d;
-            color: #e9dcc9;
-            padding: 45px 20px;
-            text-align: center;
-        }
-
-        footer .footer-names {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 35px;
-            letter-spacing: 2px;
-        }
-
-        footer p {
-            font-size: 11px;
-            color: #c4b5a2;
-            letter-spacing: 1px;
-        }
-
-        @media (max-width: 700px) {
-            .topbar { padding: 20px 25px; }
-            .nav { gap: 12px; font-size: 10px; }
-            .brand { font-size: 20px; }
-            .hero { min-height: 650px; height: 90vh; }
-            .section { padding: 75px 20px; }
-            .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .event-card { grid-template-columns: 90px 1fr; gap: 15px; }
-            .event-time { font-size: 21px; }
-        }
-
-        @media (max-width: 430px) {
-            .nav a:nth-child(2), .nav a:nth-child(3) { display: none; }
-            .couple-names { gap: 12px; }
-            .couple-name h3 { font-size: 30px; }
-            .couple-and { font-size: 35px; }
-        }
-    
-        
-        /* LUXURY SIGNATURE WEDDING DESIGN */
-
-        .container {
-            width: min(1240px, 100%);
-        }
-
-        /* Premium cinematic hero */
-        .hero {
-            height: min(94svh, 950px);
-            min-height: 720px;
-            max-height: 950px;
-            background-color: #766451 !important;
-            background-image:
-                linear-gradient(180deg, rgba(25,20,16,.25), rgba(25,20,16,.32)),
-                @if($coverPhoto)
-                    url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}')
-                @else
-                    linear-gradient(135deg, #8d7963, #c9b69a)
-                @endif;
-            background-size: cover, contain;
-            background-position: center, center;
-            background-repeat: no-repeat;
-            isolation: isolate;
-        }
-
-        /* Blurred extension of the original wedding photo */
-        .hero::before {
-            content: "";
-            position: absolute;
-            inset: -24px;
-            z-index: -1;
-            @if($coverPhoto)
-                background-image: url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}');
-            @else
-                background-image: linear-gradient(135deg, #8d7963, #c9b69a);
-            @endif
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            filter: blur(22px) brightness(.58);
-            transform: scale(1.06);
-        }
-
-        .hero::after {
-            inset: 18px;
-            z-index: 2;
-            border-color: rgba(255,255,255,.55);
-        }
-
-        .hero-content {
-            width: min(100%, 1050px);
-            padding: 40px 25px;
-            z-index: 1;
-            text-shadow: 0 2px 18px rgba(0,0,0,.22);
-        }
-
-        .hero h1 {
-            font-size: clamp(54px, 7vw, 104px);
-            line-height: 1;
-            letter-spacing: -1px;
-            margin: 30px 0 22px;
-        }
-
-        .hero .ampersand {
-            color: #ead5ae;
-        }
-
-        .eyebrow {
-            letter-spacing: 4px;
-        }
-
-        .outline-button {
-            border-color: rgba(255,255,255,.9);
-            transition: background .3s, color .3s, transform .3s;
-        }
-
-        .outline-button:hover {
-            transform: translateY(-2px);
-        }
-
-        /* Spacious editorial sections */
-        .section {
-            padding: 110px 28px;
-        }
-
-        .section-heading {
-            margin-bottom: 55px;
-        }
-
-        .section-heading h2 {
-            letter-spacing: .3px;
-        }
-
-        .intro-message {
-            max-width: 760px;
-        }
-
-        .couple-names {
-            gap: 55px;
-            margin: 50px 0;
-        }
-
-        .couple-name h3 {
-            font-size: 43px;
-        }
-
-        .gallery-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            align-items: start;
-            gap: 22px;
-        }
-
-        .gallery-item {
-            aspect-ratio: auto;
-            height: auto;
-            overflow: hidden;
-            background: #e9dfd1;
-        }
-
-        .gallery-item img {
-            display: block;
-            width: 100%;
-            height: auto;
-            object-fit: contain;
-            transition: transform .5s;
-        }
-
-        .gallery-item:hover img {
-            transform: scale(1.025);
-        }
-
-        .event-list {
-            max-width: 850px;
-        }
-
-        .venue-box {
-            max-width: 820px;
-            padding: 60px 30px;
-        }
-
-        .rsvp-form {
-            max-width: 680px;
-            padding: 42px;
-        }
-
-        footer {
-            padding: 60px 20px;
-        }
-
-        /* Tablet */
-        @media (max-width: 900px) {
-            .section {
-                padding: 85px 24px;
-            }
-
-            .gallery-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 16px;
-            }
-
-            .couple-names {
-                gap: 25px;
-            }
-        }
-
-        /* Mobile */
-        @media (max-width: 700px) {
-            .topbar {
-                padding: 18px 14px;
-            }
-
-            .topbar-inner {
-                gap: 10px;
-            }
-
-            .brand {
-                font-size: 17px;
-                letter-spacing: 1px;
-            }
-
-            .nav {
-                gap: 10px;
-                font-size: 9px;
-            }
-
-            .hero {
-                height: 88svh;
-                min-height: 620px;
-                max-height: 850px;
-                background-size: cover, contain;
-            }
-
-            .hero::after {
-                inset: 10px;
-            }
-
-            .hero-content {
-                padding: 30px 20px;
-            }
-
-            .hero h1 {
-                font-size: clamp(40px, 10.5vw, 65px);
-                line-height: 1.02;
-                overflow-wrap: anywhere;
-                margin: 25px 0 18px;
-            }
-
-            .hero .ampersand {
-                font-size: .7em;
-            }
-
-            .eyebrow {
-                font-size: 9px;
-                letter-spacing: 2px;
-            }
-
-            .hero .date {
-                font-size: 12px;
-                letter-spacing: 2px;
-            }
-
-            .section {
-                padding: 70px 18px;
-            }
-
-            .section-heading {
-                margin-bottom: 35px;
-            }
-
-            .section-heading h2 {
-                font-size: clamp(34px, 9vw, 45px);
-            }
-
-            .couple-names {
-                gap: 12px;
-                margin: 35px 0;
-            }
-
-            .couple-name {
-                min-width: 125px;
-            }
-
-            .couple-name h3 {
-                font-size: 30px;
-                overflow-wrap: anywhere;
-            }
-
-            .couple-and {
-                font-size: 35px;
-            }
-
-            .countdown-grid {
-                gap: 22px;
-            }
-
-            .count-item strong {
-                font-size: 42px;
-            }
-
-            .gallery-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 10px;
-            }
-
-            .event-card {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-
-            .event-time {
-                font-size: 22px;
-            }
-
-            .venue-box {
-                padding: 35px 18px;
-            }
-
-            .venue-name {
-                font-size: 29px;
-                overflow-wrap: anywhere;
-            }
-
-            .rsvp-form {
-                padding: 22px 16px;
-            }
-
-            .attendance-options {
-                grid-template-columns: 1fr;
-            }
-
-            footer .footer-names {
-                font-size: 28px;
-            }
-        }
-
-        @media (max-width: 430px) {
-            .topbar-inner {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .brand {
-                width: 100%;
-                text-align: center;
-            }
-
-            .nav {
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-
-            .nav a:nth-child(2),
-            .nav a:nth-child(3) {
-                display: none;
-            }
-
-            .hero {
-                min-height: 580px;
-            }
-        }
-
-
-        /* LUXURY HERO LAYER FIX */
-
-        .hero {
-            isolation: isolate;
-            background-image: none !important;
-            background-color: #766451 !important;
-        }
-
-        /* Layer 1: blurred full-screen background */
-        .hero::before {
-            content: "";
-            position: absolute;
-            inset: -25px;
-            z-index: 0;
-            @if($coverPhoto)
-                background-image: url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}');
-            @else
-                background-image: linear-gradient(135deg, #8d7963, #c9b69a);
-            @endif
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            filter: blur(22px) brightness(.58);
-            transform: scale(1.06);
-        }
-
-        /* Layer 2: original sharp photo */
-        .hero::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            pointer-events: none;
-            @if($coverPhoto)
-                background-image: url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}');
-            @else
-                background-image: linear-gradient(135deg, #8d7963, #c9b69a);
-            @endif
-            background-size: contain;
-            background-position: center;
-            background-repeat: no-repeat;
-            outline: 1px solid rgba(255,255,255,.55);
-            outline-offset: -18px;
-        }
-
-        /* Layer 3: text and buttons */
-        .hero-content {
-            position: relative;
-            z-index: 2;
-        }
-
-    
-        /* PREMIUM COUPLE GALLERY EVENTS DESIGN */
-
-        /* Section heading */
-        .section-heading .overline {
-            letter-spacing: 4px;
-            font-size: 10px;
-        }
-
-        .section-heading h2 {
-            color: var(--brown);
-            margin: 15px 0;
-        }
-
-        .section-heading h2::after {
-            content: "";
-            display: block;
-            width: 48px;
-            height: 1px;
-            background: var(--gold);
-            margin: 18px auto 0;
-        }
-
-        /* Couple profile */
-        .couple-names {
-            align-items: stretch;
-            gap: 30px;
-            margin: 55px auto;
-        }
-
-        .couple-name {
-            position: relative;
-            min-width: 230px;
-            padding: 32px 24px;
-            background: #fffdf9;
-            border: 1px solid var(--line);
-            box-shadow: 0 12px 35px rgba(81,68,56,.045);
-        }
-
-        .couple-name::before,
-        .couple-name::after {
-            content: "";
-            position: absolute;
-            width: 25px;
-            height: 25px;
-            border-color: var(--gold-light);
-            border-style: solid;
-        }
-
-        .couple-name::before {
-            top: 8px;
-            left: 8px;
-            border-width: 1px 0 0 1px;
-        }
-
-        .couple-name::after {
-            right: 8px;
-            bottom: 8px;
-            border-width: 0 1px 1px 0;
-        }
-
-        .couple-name h3 {
-            color: var(--brown);
-            margin: 8px 0 12px;
-        }
-
-        .couple-name p {
-            color: var(--gold);
-            letter-spacing: .5px;
-        }
-
-        .couple-and {
-            align-self: center;
-            color: var(--gold);
-        }
-
-
-        /* Family information */
-        .family-details {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 22px;
-            max-width: 760px;
-            margin: 35px auto;
-        }
-
-        .family-card {
-            padding: 25px 20px;
-            background: #fffdf9;
-            border: 1px solid var(--line);
-            box-shadow: 0 8px 25px rgba(81,68,56,.045);
-            text-align: center;
-        }
-
-        .family-card h3 {
-            color: var(--gold);
-            font-size: 17px;
-            margin: 0 0 15px;
-        }
-
-        .family-card p {
-            color: var(--brown);
-            line-height: 1.9;
-            margin: 5px 0;
-        }
-
-        .contact-details {
-            margin: 18px auto;
-            line-height: 2;
-            text-align: center;
-        }
-
-        .contact-details a {
-            color: var(--gold);
-            text-decoration: none;
-            margin: 0 8px;
-        }
-
-        @media (max-width: 600px) {
-            .family-details {
-                grid-template-columns: 1fr;
-                gap: 14px;
-            }
-        }
-
-        /* Editorial photo gallery */
-        .gallery-grid {
-            gap: 24px;
-            align-items: start;
-        }
-
-        .gallery-item {
-            position: relative;
-            padding: 9px;
-            background: #fffdf9;
-            border: 1px solid var(--line);
-            box-shadow: 0 12px 35px rgba(81,68,56,.07);
-            transition: transform .35s, box-shadow .35s;
-        }
-
-        .gallery-item img {
-            width: 100%;
-            height: auto;
-            object-fit: contain;
-            background: #eee5d8;
-            transition: transform .45s;
-        }
-
-        .gallery-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 18px 42px rgba(81,68,56,.12);
-        }
-
-        .gallery-item:hover img {
-            transform: scale(1.015);
-        }
-
-        /* Wedding event timeline */
-        .event-list {
-            max-width: 850px;
-        }
-
-        .event-card {
-            position: relative;
-            grid-template-columns: 145px minmax(0, 1fr);
-            gap: 28px;
-            align-items: center;
-            margin-bottom: 18px;
-            padding: 25px 28px;
-            border: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
-            background: #fffdf9;
-            box-shadow: 0 8px 25px rgba(81,68,56,.035);
-            transition: transform .3s, box-shadow .3s;
-        }
-
-        .event-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 14px 32px rgba(81,68,56,.08);
-        }
-
-        .event-time {
-            padding: 14px 10px;
-            text-align: center;
-            background: #f5eee3;
-            border: 1px solid #e9dcc8;
-            font-size: 25px;
-        }
-
-        .event-card h3 {
-            color: var(--brown);
-            line-height: 1.8;
-        }
-
-        .event-card p {
-            line-height: 2;
-        }
-
-        .event-card .english {
-            color: var(--gold);
-        }
-
-        /* Mobile adjustments */
-        @media (max-width: 700px) {
-            .couple-names {
-                gap: 12px;
-                margin: 35px auto;
-            }
-
-            .couple-name {
-                min-width: 0;
-                flex: 1 1 40%;
-                padding: 25px 12px;
-            }
-
-            .couple-name h3 {
-                font-size: 27px;
-            }
-
-            .gallery-grid {
-                gap: 12px;
-            }
-
-            .gallery-item {
-                padding: 5px;
-            }
-
-            .event-card {
-                grid-template-columns: 1fr;
-                gap: 12px;
-                padding: 18px;
-            }
-
-            .event-time {
-                justify-self: start;
-                min-width: 115px;
-                padding: 9px 14px;
-                font-size: 21px;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .couple-name {
-                padding: 20px 8px;
-            }
-
-            .couple-name h3 {
-                font-size: 23px;
-            }
-
-            .gallery-grid {
-                gap: 8px;
-            }
-        }
-
-    
-
-
-    /* MOBILE HERO BORDER ADJUSTMENT */
-    @media (max-width: 768px) {
-        .hero::after {
-            inset: 10px !important;
-        }
-    }
-
-
-
-        /* ===== Luxury Khmer Emerald & Champagne redesign ===== */
-        :root {
-            --ivory: #f5f8f5;
-            --cream: #fffefa;
-            --gold: #c89d4c;
-            --gold-light: #e5d1a6;
-            --brown: #1e342b;
-            --muted: #6f7e75;
-            --line: rgba(200,157,76,.30);
-            --emerald: #1e4d3e;
-            --emerald-deep: #0d261e;
-        }
-        body {
-            background-color: var(--ivory);
-            background-image: radial-gradient(circle at 12% 8%,rgba(200,157,76,.09),transparent 34%),
-                radial-gradient(circle at 90% 42%,rgba(30,77,62,.06),transparent 38%);
-            color: var(--brown);
-            font-family: 'Noto Sans Khmer',sans-serif;
-            line-height: 1.85;
-        }
-        .topbar {
-            position: absolute; padding: 22px 20px;
-            background: linear-gradient(180deg,rgba(8,28,21,.56),transparent);
-        }
-        .brand { color:#f5e8c9; font-size:24px; letter-spacing:2px; }
-        .nav { gap:clamp(10px,2vw,25px); font-size:11px; }
-        .nav a { color:#fffdf6; letter-spacing:1.2px; transition:.2s; }
-        .nav a:hover { color:#e5c987; }
-        .hero {
-            min-height:700px; height:min(100vh,900px); max-height:900px;
-            background-color:var(--emerald-deep);
-            background-image: linear-gradient(180deg,rgba(8,31,23,.36),rgba(8,31,23,.58) 48%,rgba(8,31,23,.88)),
-                var(--hero-photo, none);
-            border-bottom:5px solid var(--gold);
-        }
-        .hero::before { content:''; position:absolute; inset:16px; border:1px solid rgba(229,209,166,.72); pointer-events:none; z-index:1; }
-        .hero::after { inset:25px; border:1px solid rgba(255,255,255,.22); }
-        .hero-content { max-width:950px; padding:90px 28px 55px; }
-        .eyebrow { color:#e6d2a6; letter-spacing:3px; font-size:11px; }
-        .hero h1 { color:#fffdf6; font-size:clamp(46px,8vw,92px); line-height:1.08; margin:25px 0 20px; text-shadow:0 5px 30px rgba(0,0,0,.35); }
-        .hero .ampersand { color:#e6c98b; font-size:48px; }
-        .hero .date { display:inline-block; margin-top:28px; padding:9px 22px; border:1px solid rgba(229,209,166,.8); border-radius:999px; color:#fff8e9; background:rgba(255,255,255,.09); backdrop-filter:blur(8px); }
-        .outline-button { border:1px solid #e5d1a6; border-radius:999px; padding:14px 30px; color:#fffdf7; background:rgba(30,77,62,.45); letter-spacing:1.5px; }
-        .outline-button:hover { background:#e5d1a6; color:#17372b; }
-        .section { padding:clamp(65px,8vw,105px) 22px; }
-        .section-heading { margin-bottom:42px; }
-        .section-heading .overline { color:#a9823c; letter-spacing:3px; }
-        .section-heading h2 { color:#1e4d3e; font-size:clamp(36px,5vw,54px); }
-        .section-heading p { color:#758078; }
-        .intro,.events { background:rgba(255,254,250,.94); }
-        .intro-message { color:#68776e; }
-        .couple-name h3 { color:#1e4d3e; font-size:clamp(30px,4vw,42px); }
-        .couple-and { color:#bd9147; }
-        .family-card { border:1px solid var(--line); border-radius:18px; background:#fffefa; box-shadow:0 14px 36px rgba(20,55,40,.06); }
-        .countdown { background:linear-gradient(135deg,#123529,#1e4d3e); color:#fff; position:relative; }
-        .countdown .section-heading h2,.countdown .section-heading p { color:#fff8e9; }
-        .count-item { min-width:105px; padding:16px 20px; border:1px solid rgba(229,209,166,.38); border-radius:16px; background:rgba(255,255,255,.07); }
-        .count-item strong { color:#e5c987; font-size:clamp(42px,6vw,58px); }
-        .count-item span { color:#f3e8d1; }
-        .gallery-grid { gap:16px; }
-        .gallery-item { border:4px solid #fffefa; outline:1px solid rgba(200,157,76,.45); border-radius:14px; box-shadow:0 12px 30px rgba(20,55,40,.10); }
-        .event-card { border-bottom:1px solid var(--line); }
-        .event-time { color:#a9823c; }
-        .event-card h3 { color:#1e4d3e; }
-        .venue { background:#edf3ef; }
-        .venue-box { max-width:760px; margin:auto; padding:45px 25px; text-align:center; background:#fffefa; border:1px solid var(--gold-light); border-radius:22px; box-shadow:0 18px 48px rgba(20,55,40,.08); }
-        .venue-name { color:#1e4d3e; font-family:'Cormorant Garamond',serif; font-size:clamp(30px,5vw,44px); }
-        .gold-button { display:inline-flex; align-items:center; justify-content:center; border:1px solid #d8bd82; border-radius:999px; padding:13px 25px; background:linear-gradient(135deg,#1e4d3e,#123529); color:#fffdf6; font-family:inherit; font-size:12px; letter-spacing:1px; text-decoration:none; transition:.2s; }
-        .gold-button:hover { transform:translateY(-2px); box-shadow:0 9px 22px rgba(30,77,62,.2); }
-        .rsvp { background:#fffefa; }
-        .rsvp-form { max-width:680px; margin:auto; padding:clamp(22px,4vw,42px); background:#f8faf7; border:1px solid var(--line); border-radius:22px; box-shadow:0 15px 42px rgba(20,55,40,.06); }
-        .form-group label { color:#405b4d; font-weight:500; }
-        .rsvp-form input,.rsvp-form select { border:1px solid #dce5dd; border-radius:11px; background:#fff; padding:13px 14px; font:inherit; }
-        .rsvp-form input:focus,.rsvp-form select:focus { outline:2px solid rgba(200,157,76,.22); border-color:#c89d4c; }
-        .attendance-option { border:1px solid var(--line); border-radius:12px; padding:12px 15px; background:#fff; }
-        .rsvp-success { max-width:680px; margin:0 auto 20px; padding:18px; border-radius:14px; background:#eaf4ed; color:#1e4d3e; border:1px solid #b9d5c1; }
-        footer { background:#0d261e; color:#e9e2d1; padding:42px 20px; text-align:center; }
-        footer .footer-names { color:#e5c987; font-family:'Cormorant Garamond',serif; font-size:30px; }
-        footer a { color:#e5c987; }
-        @media(max-width:700px) {
-            .topbar { padding:14px 18px; }
-            .topbar-inner { justify-content:center; }
-            .brand { font-size:21px; }
-            .nav { display:none; }
-            .hero { min-height:650px; height:88vh; }
-            .hero::before { inset:11px; }
-            .hero::after { inset:18px; }
-            .hero h1 { font-size:clamp(40px,11vw,62px); }
-            .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
-            .event-card { grid-template-columns:90px 1fr; gap:14px; }
-            .count-item { min-width:calc(50% - 12px); }
-        }
-
-
-
-        /* MODERN EDITORIAL WEDDING INVITATION COVER */
-        body.invitation-locked { overflow:hidden; }
-        .welcome-gate {
-            position:fixed; inset:0; z-index:99999;
-            display:flex; align-items:center; justify-content:center;
-            padding:24px 16px; overflow-y:auto;
-            background:
-                radial-gradient(ellipse at 50% 18%, rgba(210,178,130,.20), transparent 48%),
-                linear-gradient(135deg,#263b35 0%,#172b28 52%,#101e1c 100%);
-            isolation:isolate;
-            transition:opacity .75s ease, visibility .75s ease;
-        }
-        .welcome-gate::before {
-            content:""; position:absolute; inset:-24px; z-index:-2;
-            @if($coverPhoto)
-                background-image:url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}');
-            @else
-                background-image:linear-gradient(135deg,#52685b,#263b35);
-            @endif
-            background-size:cover; background-position:center 35%;
-            filter:blur(20px) brightness(.27) saturate(.72);
-            transform:scale(1.08);
-        }
-        .welcome-gate::after {
-            content:""; position:absolute; inset:0; z-index:-1;
-            background:linear-gradient(120deg,rgba(10,24,21,.42),rgba(10,24,21,.72));
-            pointer-events:none;
-        }
-        .welcome-card {
-            position:relative; z-index:2;
-            width:min(100%,520px); margin:auto; overflow:hidden;
-            text-align:center; color:#34332f;
-            background:#fffdf9;
-            border:1px solid rgba(218,188,133,.95);
-            border-radius:5px;
-            box-shadow:0 34px 100px rgba(0,0,0,.48),0 0 0 7px rgba(218,188,133,.10);
-            animation:welcomeRise .85s cubic-bezier(.2,.7,.2,1) both;
-        }
-        .welcome-card::before {
-            content:""; position:absolute; inset:9px; z-index:5;
-            border:1px solid rgba(194,155,91,.52); pointer-events:none;
-        }
-        @keyframes welcomeRise {
-            from {opacity:0;transform:translateY(22px) scale(.975)}
-            to {opacity:1;transform:translateY(0) scale(1)}
-        }
-        .welcome-kicker {
-            position:relative; z-index:2;
-            padding:24px 20px 9px;
-            color:#9c7846; font-family:'Cormorant Garamond',serif;
-            font-size:19px; font-style:italic; letter-spacing:2.8px;
-            text-transform:uppercase;
-        }
-        .welcome-title {
-            position:relative; z-index:2;
-            color:#34483e; font-size:17px; font-weight:700;
-            line-height:1.8; letter-spacing:.3px;
-            margin:0 18px 14px;
-        }
-        .welcome-photos {
-            position:relative;
-            width:100%;
-            height:clamp(360px,58vw,680px);
-            max-height:72svh;
-            min-height:340px;
-            margin:0;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            overflow:hidden;
-            background:#eee8dd;
-            border-bottom:5px solid #d5b77d;
-            /* Keep the portrait fully visible on every screen size. */
-            clip-path:none;
-        }
-        .welcome-photo {
-            position:absolute;
-            inset:0;
-            width:100%;
-            height:100%;
-            padding:0;
-            border:0;
-            background:#eee8dd;
-            overflow:hidden;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-        }
-        .welcome-photo img {
-            display:block;
-            width:100%;
-            height:100%;
-            max-width:100%;
-            object-fit:contain;
-            object-position:center center;
-            background:#eee8dd;
-            filter:saturate(.96);
-            transition:none;
-        }
-        .welcome-photo img:hover { transform:none; }
-        .welcome-photo + .welcome-photo { display:none; }
-        .welcome-names-km {
-            position:relative; z-index:2;
-            color:#354c40; font-size:17px; line-height:1.9;
-            font-weight:700; margin:15px 20px 0;
-        }
-        .welcome-names-en {
-            color:#282c29; font-family:'Cormorant Garamond',serif;
-            font-size:clamp(29px,5vw,39px); font-weight:600;
-            line-height:1.08; margin:4px 18px 12px;
-        }
-        .welcome-names-en .welcome-amp {
-            color:#d77f78; font-size:1.2em; font-style:italic;
-            padding:0 5px;
-        }
-        .welcome-divider {
-            display:flex; align-items:center; justify-content:center;
-            gap:12px; width:min(78%,330px); margin:10px auto;
-            color:#b18c55; font-size:12px;
-        }
-        .welcome-divider::before,.welcome-divider::after {
-            content:""; height:1px; flex:1;
-            background:linear-gradient(90deg,transparent,#c9a66d);
-        }
-        .welcome-divider::after { transform:scaleX(-1); }
-        .welcome-date {
-            margin:0 auto; padding:4px 18px 9px;
-            color:#6c6d64; font-family:'Cormorant Garamond',serif;
-            font-size:20px; font-style:italic; line-height:1.45;
-        }
-        .welcome-message {
-            max-width:390px; margin:0 auto 18px; padding:0 22px;
-            color:#77746c; font-size:12px; line-height:1.9;
-        }
-        .welcome-message .english { color:#8a8175; font-size:11px; }
-        .open-invitation {
-            position:relative; z-index:6;
-            display:flex; align-items:center; justify-content:center; gap:12px;
-            width:calc(100% - 64px); min-height:54px; margin:0 auto 28px;
-            padding:12px 18px; border:1px solid #c6a66d; border-radius:3px;
-            color:#fffdf8;
-            background:linear-gradient(110deg,#344d40,#516b59 55%,#344d40);
-            font-family:'Noto Sans Khmer',sans-serif; font-size:14px; font-weight:700;
-            cursor:pointer; box-shadow:0 8px 20px rgba(43,66,53,.18);
-            transition:transform .25s ease,background .25s ease,box-shadow .25s ease;
-        }
-        .open-invitation:hover {
-            transform:translateY(-2px);
-            background:linear-gradient(110deg,#263d32,#657c68 55%,#263d32);
-            box-shadow:0 12px 26px rgba(43,66,53,.26);
-        }
-        .open-invitation:focus-visible { outline:3px solid #d8b978; outline-offset:4px; }
-        .welcome-gate.is-opening { opacity:0; visibility:hidden; pointer-events:none; }
-        @media(max-width:520px) {
-            .welcome-gate { padding:14px 12px; }
-            .welcome-card { width:min(100%,420px); }
-            .welcome-kicker { padding-top:20px; font-size:17px; }
-            .welcome-title { font-size:15px; margin-bottom:10px; }
-            .welcome-photos {
-                height:clamp(360px,112vw,560px);
-                max-height:68svh;
-                min-height:320px;
-            }
-            .welcome-names-km { font-size:15px; margin-top:12px; }
-            .welcome-names-en { font-size:clamp(23px,7vw,29px); line-height:1.15; overflow-wrap:anywhere; }
-            .welcome-date { font-size:18px; }
-            .welcome-message { font-size:11px; margin-bottom:14px; }
-            .open-invitation { width:calc(100% - 44px); min-height:50px; margin-bottom:22px; font-size:12px; }
-        }
-        @media(max-height:700px) {
-            .welcome-gate { align-items:flex-start; }
-            .welcome-card { margin:auto; }
-            .welcome-photos {
-                height:clamp(300px,54svh,440px);
-                max-height:58svh;
-                min-height:280px;
-            }
-            .welcome-kicker { padding-top:16px; }
-            .welcome-title { margin-bottom:8px; }
-            .welcome-message { margin-bottom:10px; }
-            .open-invitation { margin-bottom:18px; }
-        }
-        @media(prefers-reduced-motion:reduce) {
-            .welcome-card { animation:none; }
-            .welcome-gate,.open-invitation,.welcome-photo img { transition:none; }
-        }
-
-
-        /* ===== Premium Home + Wedding Music Player ===== */
-        .hero {
-            min-height: 680px;
-            height: min(92svh, 940px);
-            max-height: 940px;
-            border-bottom: 4px solid var(--gold);
-        }
-        .hero-content {
-            width: min(100%, 1000px);
-            padding: 100px 28px 65px;
-        }
-        .hero-content .eyebrow {
-            display: inline-block;
-            color: #f0dfb8;
-            font-size: 11px;
-            letter-spacing: 3px;
-            line-height: 2;
-        }
-        .hero h1 {
-            margin: 28px auto 22px;
-            max-width: 950px;
-            text-wrap: balance;
-            text-shadow: 0 8px 35px rgba(0,0,0,.38);
-        }
-        .hero .date {
-            box-shadow: 0 8px 28px rgba(0,0,0,.12);
-        }
-        .hero .outline-button {
-            margin-top: 38px;
-            min-height: 48px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        .music-toggle {
-            position: fixed;
-            right: 22px;
-            bottom: 22px;
-            z-index: 9998;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            min-width: 54px;
-            min-height: 54px;
-            padding: 0 17px;
-            border: 1px solid rgba(229,209,166,.9);
-            border-radius: 999px;
-            color: #fffdf6;
-            background: linear-gradient(135deg,#1e4d3e,#0d261e);
-            box-shadow: 0 10px 30px rgba(13,38,30,.28);
-            font: 500 12px 'Noto Sans Khmer',sans-serif;
-            cursor: pointer;
-            transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
-        }
-        .music-toggle:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 14px 34px rgba(13,38,30,.36);
-        }
-        .music-toggle:focus-visible {
-            outline: 3px solid #d9bd80;
-            outline-offset: 4px;
-        }
-        .music-toggle .music-icon {
-            width: 20px;
-            height: 20px;
-            display: grid;
-            place-items: center;
-            font-size: 17px;
-        }
-        .music-toggle.is-playing .music-icon {
-            animation: musicPulse 1.5s ease-in-out infinite;
-        }
-        @keyframes musicPulse {
-            0%,100% { transform: scale(1); }
-            50% { transform: scale(1.18); }
-        }
-        @media(max-width:700px) {
-            .hero {
-                min-height: 620px;
-                height: 88svh;
-            }
-            .hero-content { padding: 88px 20px 48px; }
-            .hero h1 { font-size: clamp(39px,10vw,64px); }
-            .music-toggle {
-                right: 14px;
-                bottom: 14px;
-                min-height: 48px;
-                min-width: 48px;
-                padding: 0 14px;
-                font-size: 11px;
-            }
-        }
-        @media(prefers-reduced-motion:reduce) {
-            .music-toggle, .music-toggle .music-icon { animation:none; transition:none; }
-        }
+:root {
+    --ivory: #f5f8f5;
+    --cream: #fffefa;
+    --gold: #c89d4c;
+    --gold-light: #e5d1a6;
+    --emerald: #1e4d3e;
+    --emerald-deep: #0d261e;
+    --brown: #263b32;
+    --muted: #718078;
+    --line: rgba(200,157,76,.30);
+    --shadow: 0 16px 42px rgba(20,55,40,.08);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    color: var(--brown);
+    background: var(--ivory);
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(200,157,76,.08), transparent 34%),
+        radial-gradient(circle at 90% 42%, rgba(30,77,62,.05), transparent 38%);
+    font-family: 'Noto Sans Khmer', sans-serif;
+    font-weight: 400;
+    line-height: 1.85;
+}
+body.invitation-locked { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; }
+.english { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+/* Navigation */
+.topbar {
+    position: absolute; inset: 0 0 auto; z-index: 5;
+    display: flex; justify-content: center; padding: 22px 20px;
+    color: #fffdf6;
+    background: linear-gradient(180deg, rgba(8,28,21,.56), transparent);
+}
+.topbar-inner {
+    width: min(1100px, 100%); display: flex; align-items: center;
+    justify-content: space-between; gap: 20px;
+}
+.brand {
+    color: #f5e8c9; font: 600 24px 'Cormorant Garamond', serif;
+    letter-spacing: 2px;
+}
+.nav { display: flex; gap: clamp(10px,2vw,25px); font-size: 11px; }
+.nav a { color: #fffdf6; letter-spacing: 1.2px; transition: color .2s; }
+.nav a:hover { color: #e5c987; }
+
+/* Home hero */
+.hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 680px; height: min(92svh,940px); max-height: 940px;
+    text-align: center; color: #fffdf6;
+    background-color: var(--emerald-deep);
+    background-image:
+        linear-gradient(180deg, rgba(8,31,23,.30), rgba(8,31,23,.58) 48%, rgba(8,31,23,.82)),
+        var(--hero-photo, linear-gradient(135deg,#52685b,#263b35));
+    background-size: contain;
+    background-position: center center;
+    background-repeat: no-repeat;
+    border-bottom: 4px solid var(--gold);
+}
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    z-index: 1;
+    border: 1px solid rgba(229,209,166,.72);
+    pointer-events: none;
+}
+.hero::after {
+    content: ""; position: absolute; inset: 18px; z-index: 1;
+    border: 1px solid rgba(229,209,166,.72); pointer-events: none;
+}
+.hero-content {
+    position: relative; z-index: 2; width: min(100%,1000px);
+    padding: 100px 28px 65px; text-shadow: 0 5px 30px rgba(0,0,0,.35);
+}
+.eyebrow {
+    color: #e6d2a6; font-size: 11px; letter-spacing: 3px;
+    line-height: 2; text-transform: uppercase;
+}
+.hero h1 {
+    max-width: 950px; margin: 28px auto 22px;
+    color: #fffdf6; font: 400 clamp(46px,8vw,92px)/1.08 'Cormorant Garamond',serif;
+    text-wrap: balance;
+}
+.hero .ampersand { color: #e6c98b; font-size: .72em; font-style: italic; }
+.hero .date {
+    display: inline-block; margin-top: 28px; padding: 9px 22px;
+    border: 1px solid rgba(229,209,166,.8); border-radius: 999px;
+    color: #fff8e9; background: rgba(255,255,255,.09);
+    box-shadow: 0 8px 28px rgba(0,0,0,.12);
+}
+.outline-button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; gap: 10px; margin-top: 38px; padding: 13px 28px;
+    border: 1px solid #e5d1a6; border-radius: 999px;
+    color: #fffdf7; background: rgba(30,77,62,.45);
+    font-size: 11px; letter-spacing: 1.5px; transition: .25s;
+}
+.outline-button:hover { background: #e5d1a6; color: #17372b; transform: translateY(-2px); }
+
+/* Shared sections */
+.section { padding: clamp(65px,8vw,105px) 22px; }
+.container { width: min(1240px,100%); margin: auto; }
+.section-heading { margin-bottom: 42px; text-align: center; }
+.section-heading .overline, .overline {
+    color: #a9823c; font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+}
+.section-heading h2 {
+    margin: 15px 0; color: var(--emerald);
+    font: 400 clamp(36px,5vw,54px)/1.2 'Cormorant Garamond',serif;
+}
+.section-heading h2::after {
+    content: ""; display: block; width: 48px; height: 1px;
+    margin: 18px auto 0; background: var(--gold);
+}
+.section-heading p { color: var(--muted); font-size: 13px; line-height: 2; }
+
+/* Formal bilingual invitation */
+.intro { background: rgba(255,254,250,.96); text-align: center; }
+.invitation-paper {
+    position: relative; max-width: 900px; margin: 0 auto; padding: clamp(28px,6vw,64px);
+    background: #fffefa; border: 1px solid var(--gold-light);
+    outline: 1px solid rgba(200,157,76,.22); outline-offset: 7px;
+    box-shadow: var(--shadow);
+}
+.invitation-heading h2 {
+    margin: 8px 0; color: var(--emerald);
+    font-size: clamp(23px,4vw,34px); font-weight: 700; line-height: 1.8;
+}
+.invitation-ornament { color: var(--gold); font-size: 24px; }
+.invitation-line, .english-divider {
+    width: 70px; height: 1px; margin: 18px auto 28px; background: var(--gold);
+}
+.invitation-khmer { max-width: 740px; margin: 0 auto 30px; }
+.invitation-khmer p, .invitation-meal {
+    color: #35483d; font-size: 15px; line-height: 2.25;
+}
+.invitation-couple {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    margin: 32px auto; padding: 22px 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.invitation-family { color: #303c34; font: 600 16px/1.9 'Cormorant Garamond',serif; }
+.invitation-family p { margin: 3px 0; }
+.family-label { margin-bottom: 9px; color: #a9823c; font-size: 11px; letter-spacing: 2px; }
+.invitation-children {
+    display: flex; align-items: center; justify-content: center;
+    gap: 22px; margin: 36px auto;
+}
+.child-name { flex: 1; min-width: 0; }
+.child-name span { color: #9c8050; font-size: 14px; }
+.child-name h3 {
+    margin: 9px 0; color: var(--emerald);
+    font-size: clamp(22px,4vw,34px); font-weight: 700; line-height: 1.8;
+}
+.english-name { color: #7d7568; font-size: 21px; font-style: italic; }
+.couple-symbol { color: #bd9147; font: italic 45px 'Cormorant Garamond',serif; }
+.invitation-meal { max-width: 740px; margin: 30px auto 18px; }
+.invitation-address { font-weight: 600; }
+.invitation-thanks { margin: 22px auto 38px; color: #a9823c; font-size: 16px; font-weight: 600; }
+.invitation-english { padding-top: 22px; border-top: 1px solid var(--line); color: #37342f; font-family: 'Cormorant Garamond',serif; }
+.invitation-english .english-divider { margin: 0 auto 16px; }
+.english-title { margin-bottom: 16px; color: var(--emerald); font-size: 30px; font-style: italic; }
+.english-parent { margin: 10px auto; font-size: 15px; line-height: 1.8; }
+.english-request { margin: 24px auto; font-size: 14px; font-weight: 600; line-height: 2; }
+.english-couple { margin: 24px 0; color: var(--emerald); font-size: clamp(29px,5vw,44px); font-style: italic; font-weight: 500; }
+.english-couple span { color: var(--gold); }
+.english-location { font-size: 13px; font-weight: 600; line-height: 2; }
+.english-thanks { margin-top: 14px; color: #9c8050; font-size: 13px; font-style: italic; }
+
+/* Countdown */
+.countdown { color: white; text-align: center; background: linear-gradient(135deg,#123529,#1e4d3e); }
+.countdown .section-heading h2, .countdown .section-heading p { color: #fff8e9; }
+.countdown-grid { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.count-item {
+    min-width: 105px; padding: 16px 20px; border: 1px solid rgba(229,209,166,.38);
+    border-radius: 16px; background: rgba(255,255,255,.07);
+}
+.count-item strong { display: block; color: #e5c987; font: 400 clamp(42px,6vw,58px) 'Cormorant Garamond',serif; }
+.count-item span { color: #f3e8d1; font-size: 11px; letter-spacing: 2px; }
+
+/* Gallery */
+.gallery-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; align-items: start; }
+.gallery-item {
+    overflow: hidden; padding: 8px; background: #fffefa;
+    border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow);
+    transition: transform .3s,box-shadow .3s;
+}
+.gallery-item img { display: block; width: 100%; height: auto; object-fit: contain; background: #eee5d8; transition: transform .4s; }
+.gallery-item:hover { transform: translateY(-4px); box-shadow: 0 18px 42px rgba(20,55,40,.12); }
+.gallery-item:hover img { transform: none; }
+.empty-gallery { grid-column: 1/-1; padding: 45px 20px; border: 1px dashed var(--gold-light); color: var(--muted); text-align: center; line-height: 2; }
+
+/* Events */
+.events { background: rgba(255,254,250,.94); }
+.event-list { max-width: 850px; margin: auto; }
+.event-card {
+    display: grid; grid-template-columns: 145px minmax(0,1fr); gap: 25px; align-items: center;
+    margin-bottom: 16px; padding: 23px 26px; background: #fffefa;
+    border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 25px rgba(81,68,56,.04);
+    transition: transform .25s,box-shadow .25s;
+}
+.event-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.event-time { padding: 12px; color: #a9823c; background: #f5eee3; border: 1px solid #e9dcc8; text-align: center; font: 24px 'Cormorant Garamond',serif; }
+.event-card h3 { margin: 0 0 8px; color: var(--emerald); font-size: 16px; line-height: 1.8; }
+.event-card p { margin: 4px 0; color: var(--muted); font-size: 12px; line-height: 2; }
+.event-card .english { color: #a9823c; }
+
+/* Venue, illustrated map and contacts */
+.venue { background: #edf3ef; text-align: center; }
+.venue-box {
+    max-width: 820px; margin: auto; padding: clamp(25px,4vw,48px);
+    background: #fffefa; border: 1px solid var(--gold-light);
+    border-radius: 22px; box-shadow: var(--shadow);
+}
+.venue-khmer-title { margin: 14px auto; color: var(--emerald); font-size: clamp(23px,4vw,34px); line-height: 1.8; font-weight: 700; }
+.venue-invitation-text { max-width: 650px; margin: 12px auto 26px; color: var(--muted); font-size: 14px; line-height: 2.1; }
+.venue-map-frame { max-width: 650px; margin: 24px auto; padding: 10px; background: #fff; border: 1px solid var(--gold-light); border-radius: 18px; box-shadow: 0 12px 34px rgba(30,77,62,.08); }
+.venue-map-image { display: block; width: 100%; height: auto; border-radius: 11px; }
+.venue-map-frame figcaption { padding: 12px 8px 4px; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.venue-address-card, .venue-date-card {
+    max-width: 650px; margin: 18px auto; padding: 22px 20px;
+    background: #f5f1e7; border: 1px solid var(--gold-light); border-radius: 16px;
+}
+.venue-info-label { display: block; margin-bottom: 10px; color: var(--gold); font-size: 13px; font-weight: 700; }
+.venue-address-km { margin: 0 0 8px; color: var(--emerald); font-weight: 600; line-height: 2; }
+.venue-address-en { margin: 0; color: var(--muted); font: 19px/1.6 'Cormorant Garamond',serif; }
+.venue-date-card p, .venue-date-card strong { display: block; margin: 5px 0; color: var(--emerald); line-height: 2; }
+.gold-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    margin-top: 14px; padding: 13px 25px; color: #fffdf6;
+    background: linear-gradient(135deg,#1e4d3e,#123529);
+    border: 1px solid #d8bd82; border-radius: 999px;
+    font-size: 12px; letter-spacing: 1px; transition: .2s; cursor: pointer;
+}
+.gold-button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(30,77,62,.2); }
+.venue-map-button { margin: 14px auto 25px; font-size: 13px; letter-spacing: 0; }
+.venue-contact-block { max-width: 650px; margin: 18px auto 0; padding-top: 26px; border-top: 1px solid var(--line); }
+.venue-contact-block h3 { margin: 8px 0; color: var(--emerald); font-size: 21px; }
+.venue-contact-block > p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+.venue-telegram-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 20px; }
+.venue-telegram-link {
+    display: flex; align-items: center; justify-content: center; gap: 13px;
+    min-width: 0; padding: 16px 12px; color: var(--emerald); background: #fffefa;
+    border: 1px solid var(--gold-light); border-radius: 14px; text-align: left; transition: .2s;
+}
+.venue-telegram-link:hover { transform: translateY(-3px); background: #f7faf6; box-shadow: var(--shadow); }
+.telegram-symbol { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; color: white; background: #269bd8; border-radius: 50%; font-size: 20px; }
+.telegram-link-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.7; }
+.telegram-link-copy small { color: var(--muted); font-size: 10px; }
+.telegram-link-copy strong { font-size: 14px; overflow-wrap: anywhere; }
+
+/* RSVP form */
+.rsvp { text-align: center; background: #fffefa; }
+.rsvp > .container > p, .rsvp p { color: var(--muted); font-size: 13px; line-height: 2; }
+.rsvp-form {
+    max-width: 680px; margin: 35px auto 0; padding: clamp(22px,4vw,42px);
+    background: #f8faf7; border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 15px 42px rgba(20,55,40,.06); text-align: left;
+}
+.form-group { margin-bottom: 22px; }
+.form-group > label { display: block; margin-bottom: 9px; color: #405b4d; font-size: 13px; font-weight: 600; }
+.form-group input:not([type="radio"]), .form-group select {
+    width: 100%; min-height: 48px; padding: 12px 14px;
+    color: var(--brown); background: white; border: 1px solid #dce5dd;
+    border-radius: 10px; font: inherit; font-size: 13px;
+}
+.form-group input:focus, .form-group select:focus { outline: 2px solid rgba(200,157,76,.22); border-color: var(--gold); }
+.attendance-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.attendance-option { display: flex; align-items: center; gap: 9px; padding: 13px; background: white; border: 1px solid var(--line); border-radius: 12px; font-size: 12px; cursor: pointer; }
+.attendance-option input { accent-color: var(--gold); }
+.rsvp-submit { width: 100%; border: 0; font-family: inherit; }
+.rsvp-success, .rsvp-error { max-width: 680px; margin: 20px auto; padding: 18px; border-radius: 14px; line-height: 2; font-size: 13px; text-align: center; }
+.rsvp-success { color: var(--emerald); background: #eaf4ed; border: 1px solid #b9d5c1; }
+.rsvp-error { color: #a13b2d; background: #fff0ed; border: 1px solid #efc9c2; }
+.form-error { display: block; margin-top: 6px; color: #b33b30; font-size: 11px; }
+.honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ABA KHQR gift */
+.aba-gift-section { padding: clamp(58px,8vw,100px) 20px; background: linear-gradient(180deg,#f5f8f5,#fffdf9); border-top: 1px solid var(--line); }
+.aba-gift-card { width: min(920px,100%); margin: 0 auto; padding: clamp(22px,4vw,42px); text-align: center; background: #fffefa; border: 1px solid var(--gold-light); border-radius: 22px; box-shadow: var(--shadow); }
+.aba-gift-kicker { margin-bottom: 12px; color: var(--gold); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; }
+.aba-gift-title { margin: 0 0 12px; color: var(--emerald); font-size: clamp(23px,4vw,34px); font-weight: 600; line-height: 1.6; }
+.aba-gift-description { max-width: 680px; margin: 0 auto 25px; color: var(--muted); font-size: 14px; line-height: 2; }
+.aba-gift-image-wrap { width: min(760px,100%); margin: 0 auto; padding: 10px; overflow: hidden; background: #fff; border: 1px solid var(--gold-light); border-radius: 16px; box-shadow: 0 12px 34px rgba(30,77,62,.09); }
+.aba-gift-image { display: block; width: 100%; height: auto; border-radius: 9px; }
+.aba-gift-note { margin: 18px 0 0; color: var(--emerald); font-size: 13px; line-height: 1.9; }
+
+/* Footer */
+footer { padding: 55px 20px; color: #e9e2d1; background: var(--emerald-deep); text-align: center; }
+footer .footer-names { color: #e5c987; font: 600 32px 'Cormorant Garamond',serif; letter-spacing: 1px; }
+footer p { color: #c4b5a2; font-size: 11px; letter-spacing: 1px; }
+.contact-details { margin: 18px auto; line-height: 2; }
+.contact-details a { margin: 0 8px; color: #e5c987; }
+
+/* Welcome cover — portrait invitation card */
+.welcome-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 12px;
+    overflow-y: auto;
+    background:
+        radial-gradient(ellipse at 50% 12%, rgba(200,157,76,.12), transparent 42%),
+        linear-gradient(145deg, #24202d 0%, #17151f 55%, #101d19 100%);
+    isolation: isolate;
+    transition: opacity .75s ease, visibility .75s ease;
+}
+.welcome-gate::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    z-index: -2;
+    @if($coverPhoto)
+        background-image: url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}');
+    @else
+        background-image: linear-gradient(135deg,#52685b,#263b35);
+    @endif
+    background-size: cover;
+    background-position: center 35%;
+    filter: blur(24px) brightness(.20) saturate(.65);
+    transform: scale(1.08);
+}
+.welcome-gate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(12,17,18,.38);
+    pointer-events: none;
+}
+.welcome-card {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 520px);
+    margin: auto;
+    overflow: hidden;
+    color: #34332f;
+    background: #fffefa;
+    border: 1px solid rgba(218,188,133,.95);
+    border-radius: 7px;
+    box-shadow: 0 30px 90px rgba(0,0,0,.52), 0 0 0 7px rgba(218,188,133,.10);
+    text-align: center;
+    animation: welcomeRise .85s cubic-bezier(.2,.7,.2,1) both;
+}
+.welcome-card::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    z-index: 5;
+    border: 1px solid rgba(194,155,91,.58);
+    pointer-events: none;
+}
+@keyframes welcomeRise {
+    from { opacity: 0; transform: translateY(22px) scale(.975); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.welcome-kicker {
+    position: relative;
+    z-index: 2;
+    padding: 25px 20px 8px;
+    color: #9c7846;
+    font: italic 19px 'Cormorant Garamond', serif;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+.welcome-title {
+    position: relative;
+    z-index: 2;
+    margin: 0 18px 17px;
+    color: #34483e;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.8;
+}
+.welcome-photos {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: clamp(390px, 92vw, 660px);
+    max-height: 66svh;
+    min-height: 330px;
+    overflow: hidden;
+    background: #eee8dd;
+    border-bottom: 5px solid #d5b77d;
+}
+.welcome-photo {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #eee8dd;
+}
+.welcome-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center center;
+    background: #eee8dd;
+}
+.welcome-names-km {
+    position: relative;
+    z-index: 2;
+    margin: 17px 18px 0;
+    color: #354c40;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.9;
+}
+.welcome-names-en {
+    margin: 5px 16px 12px;
+    color: #282c29;
+    font: 500 clamp(29px, 6vw, 42px)/1.18 'Cormorant Garamond', serif;
+    overflow-wrap: anywhere;
+}
+.welcome-names-en .welcome-amp {
+    padding: 0 5px;
+    color: #d77f78;
+    font-size: 1.12em;
+    font-style: italic;
+}
+.welcome-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: min(78%,330px);
+    margin: 12px auto;
+    color: #b18c55;
+    font-size: 12px;
+}
+.welcome-divider::before, .welcome-divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg,transparent,#c9a66d);
+}
+.welcome-divider::after { transform: scaleX(-1); }
+.welcome-date {
+    margin: 0 auto;
+    padding: 5px 18px 8px;
+    color: #6c6d64;
+    font: italic 21px/1.45 'Cormorant Garamond', serif;
+}
+.welcome-message {
+    max-width: 420px;
+    margin: 5px auto 18px;
+    padding: 0 24px;
+    color: #77746c;
+    font-size: 12px;
+    line-height: 2;
+}
+.welcome-message .english { color: #8a8175; font-size: 11px; }
+.invitee-greeting { position: relative; z-index: 2; }
+.open-invitation {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: calc(100% - 64px);
+    min-height: 54px;
+    margin: 0 auto 28px;
+    padding: 12px 18px;
+    color: #fffdf8;
+    background: linear-gradient(110deg,#344d40,#516b59 55%,#344d40);
+    border: 1px solid #c6a66d;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .7px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(43,66,53,.18);
+    transition: .25s;
+}
+.open-invitation:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(43,66,53,.26); }
+.open-invitation:focus-visible { outline: 3px solid #d8b978; outline-offset: 4px; }
+.welcome-gate.is-opening { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* Music player */
+.music-toggle {
+    position: fixed; right: 22px; bottom: 22px; z-index: 9998;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-width: 54px; min-height: 54px; padding: 0 17px;
+    color: #fffdf6; background: linear-gradient(135deg,#1e4d3e,#0d261e);
+    border: 1px solid rgba(229,209,166,.9); border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(13,38,30,.28); font: 500 12px 'Noto Sans Khmer',sans-serif;
+    cursor: pointer; transition: transform .25s,box-shadow .25s;
+}
+.music-toggle:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(13,38,30,.36); }
+.music-toggle:focus-visible { outline: 3px solid #d9bd80; outline-offset: 4px; }
+.music-icon { display: grid; place-items: center; width: 20px; height: 20px; font-size: 17px; }
+.music-toggle.is-playing .music-icon { animation: musicPulse 1.5s ease-in-out infinite; }
+@keyframes musicPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+
+
+/* Keep every invitation image within its available frame without cropping. */
+img {
+    max-width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .section { padding: 85px 24px; }
+    .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+}
+@media (max-width: 700px) {
+    .topbar { padding: 14px 18px; }
+    .topbar-inner { justify-content: center; }
+    .brand { font-size: 21px; }
+    .nav { display: none; }
+    .hero { min-height: 620px; height: 88svh; }
+    .hero::after { inset: 11px; }
+    .hero-content { padding: 88px 20px 48px; }
+    .hero h1 { font-size: clamp(39px,10vw,64px); }
+    .section { padding: 70px 18px; }
+    .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+    .event-card { grid-template-columns: 1fr; gap: 12px; padding: 18px; }
+    .event-time { justify-self: start; min-width: 115px; padding: 9px 14px; font-size: 21px; }
+    .venue-box { padding: 28px 16px; }
+    .venue-telegram-links { grid-template-columns: 1fr; }
+    .venue-telegram-link { justify-content: flex-start; }
+    .venue-address-en { font-size: 17px; }
+    .venue-map-frame { padding: 6px; }
+    .count-item { min-width: calc(50% - 12px); }
+    .attendance-options { grid-template-columns: 1fr; }
+    .music-toggle { right: 14px; bottom: 14px; min-height: 48px; min-width: 48px; padding: 0 14px; font-size: 11px; }
+    .aba-gift-section { padding: 48px 14px; }
+    .aba-gift-card { padding: 20px 13px; border-radius: 16px; }
+    .aba-gift-description { font-size: 12px; }
+    .aba-gift-image-wrap { padding: 5px; border-radius: 11px; }
+    .welcome-gate { padding: 14px 12px; }
+    .welcome-card { width: min(100%,420px); }
+    .welcome-kicker { padding-top: 20px; font-size: 17px; }
+    .welcome-title { font-size: 15px; margin-bottom: 10px; }
+    .welcome-photos { height: clamp(360px,112vw,560px); max-height: 68svh; min-height: 320px; }
+    .welcome-names-km { font-size: 15px; margin-top: 12px; }
+    .welcome-names-en { font-size: clamp(23px,7vw,29px); line-height: 1.15; overflow-wrap: anywhere; }
+    .welcome-date { font-size: 18px; }
+    .welcome-message { font-size: 11px; margin-bottom: 14px; }
+    .open-invitation { width: calc(100% - 44px); min-height: 50px; margin-bottom: 22px; font-size: 12px; }
+}
+@media (max-width: 600px) {
+    .invitation-paper { padding: 28px 16px; outline-offset: 4px; }
+    .invitation-khmer p, .invitation-meal { font-size: 13px; line-height: 2.15; }
+    .invitation-couple { gap: 10px; padding: 18px 0; }
+    .invitation-family { font-size: 13px; }
+    .family-label { font-size: 9px; letter-spacing: 1px; }
+    .invitation-children { gap: 8px; }
+    .child-name h3 { font-size: 20px; }
+    .child-name span { font-size: 12px; }
+    .english-name { font-size: 17px; }
+    .couple-symbol { font-size: 30px; }
+    .english-request, .english-location { font-size: 10px; line-height: 2; }
+    .english-parent { font-size: 12px; }
+    .venue-box-expanded { padding: 25px 13px; }
+}
+@media (max-width: 380px) {
+    .invitation-paper { padding-inline: 12px; }
+    .child-name h3 { font-size: 18px; }
+    .couple-symbol { font-size: 26px; }
+    .gallery-grid { gap: 8px; }
+}
+@media (max-height: 700px) {
+    .welcome-gate { align-items: flex-start; }
+    .welcome-card { margin: auto; }
+    .welcome-photos { height: clamp(300px,54svh,440px); max-height: 58svh; min-height: 280px; }
+    .welcome-kicker { padding-top: 16px; }
+    .welcome-title { margin-bottom: 8px; }
+    .welcome-message { margin-bottom: 10px; }
+    .open-invitation { margin-bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
 
 </style>
 </head>
@@ -1554,28 +635,33 @@
         <div class="welcome-photos">
             @if($couplePhotos->count() > 0)
                 <div class="welcome-photo">
-                    <img src="{{ \Illuminate\Support\Facades\Storage::url($couplePhotos->get(0)->file_path) }}" alt="Wedding couple portrait">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::url($couplePhotos->get(0)->file_path) }}"
+                         alt="Lun Pech and Choub Sokthyda wedding portrait">
                 </div>
             @elseif($coverPhoto)
                 <div class="welcome-photo">
-                    <img src="{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}" alt="Wedding couple portrait">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}"
+                         alt="Lun Pech and Choub Sokthyda wedding portrait">
                 </div>
             @else
                 <div class="welcome-photo">
-                    <div style="width:100%;height:100%;display:grid;place-items:center;color:#7b806f;font-family:'Cormorant Garamond',serif;font-size:24px;">A Beautiful Beginning</div>
+                    <div style="width:100%;height:100%;display:grid;place-items:center;color:#7b806f;font-family:'Cormorant Garamond',serif;font-size:24px;">
+                        A Beautiful Beginning
+                    </div>
                 </div>
             @endif
         </div>
 
         <div class="welcome-names-km">
-            {{ $settings->get('groom_name_km', 'កូនកំលោះ') }}
-            <span style="color:#d77f78;"> &amp; </span>
-            {{ $settings->get('bride_name_km', 'កូនក្រមុំ') }}
+            {{ $settings->get('groom_name_km', 'ឡុន ពេជ្រ') }}
+            <span style="color:#d77f78;">&amp;</span>
+            {{ $settings->get('bride_name_km', 'ជួប សុខធីតា') }}
         </div>
+
         <div class="welcome-names-en">
-            {{ $settings->get('groom_name_en', 'Groom') }}
+            {{ $settings->get('groom_name_en', 'Lun Pech') }}
             <span class="welcome-amp">&amp;</span>
-            {{ $settings->get('bride_name_en', 'Bride') }}
+            {{ $settings->get('bride_name_en', 'Choub Sokthyda') }}
         </div>
 
         <div class="welcome-divider"><span>✦</span></div>
@@ -1593,8 +679,8 @@
             <div class="invitee-greeting" style="
                 width:100%;
                 max-width:560px;
-                margin:18px auto 10px;
-                padding:14px clamp(12px,3vw,22px);
+                margin:14px auto 10px;
+                padding:12px clamp(12px,3vw,22px);
                 border:1px solid #d9c29b;
                 border-radius:8px;
                 background:linear-gradient(135deg,#f8f4e9,#fffdf8);
@@ -1616,12 +702,12 @@
 
         <p class="welcome-message">
             {{ $settings->get('welcome_message_km', 'ដោយក្តីសោមនស្សរីករាយ សូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាអធិបតីក្នុងពិធីមង្គលការរបស់យើងខ្ញុំ។') }}
-            <br><span class="english">You are joyfully invited to celebrate our special day.</span>
+            <br><span class="english">Joyfully invite you to celebrate our wedding.</span>
         </p>
 
         <button type="button" class="open-invitation" id="openInvitationBtn">
             <span aria-hidden="true">✦</span>
-            បើកធៀបអាពាហ៍ពិពាហ៍ · OPEN INVITATION
+            ស្វែងយល់ពីពិធីមង្គលការ · DISCOVER OUR STORY
             <span aria-hidden="true">✦</span>
         </button>
     </div>
@@ -1647,7 +733,13 @@
 
 <main>
 
-    <section class="hero" id="home">
+    <section class="hero" id="home"
+        @if($coverPhoto)
+            style="--hero-photo: url('{{ \Illuminate\Support\Facades\Storage::url($coverPhoto->file_path) }}');"
+        @elseif(isset($couplePhotos) && $couplePhotos->isNotEmpty())
+            style="--hero-photo: url('{{ \Illuminate\Support\Facades\Storage::url($couplePhotos->first()->file_path) }}');"
+        @endif
+    >
         <div class="hero-content">
             <div class="eyebrow">Together with our families</div>
 
@@ -1671,63 +763,101 @@
 
     <section class="section intro" id="couple">
         <div class="container">
-            <div class="section-heading">
-                <div class="overline">A beautiful beginning</div>
-                <h2 class="english">Two Hearts, One Love</h2>
-                <p>សេចក្តីស្រឡាញ់ និងការចាប់ផ្ដើមនៃជីវិតថ្មី</p>
+            <div class="invitation-paper">
+
+                <div class="invitation-heading">
+                    <span class="invitation-ornament" aria-hidden="true">✦</span>
+                    <h2>មានកិត្តិយសសូមគោរពអញ្ជើញ</h2>
+                    <div class="invitation-line"></div>
+                </div>
+
+                <div class="invitation-khmer">
+                    <p>
+                        ឯកឧត្តម លោកឧកញ៉ា លោកជំទាវ លោក លោកស្រី
+                        អ្នកនាង កញ្ញា និងប្រិយមិត្តទាំងអស់
+                        សូមអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស
+                        ដើម្បីប្រសិទ្ធពរជ័យសិរីសួស្តី ជ័យមង្គល
+                        ក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍ កូនប្រុស-ស្រី
+                        របស់យើងខ្ញុំ។
+                    </p>
+                </div>
+
+                <div class="invitation-couple">
+                    <div class="invitation-family">
+                        <div class="family-label">GROOM'S PARENTS</div>
+                        <p>{{ $settings->get('groom_father_name', 'Mr. DOUNG SIEM') }}</p>
+                        <p>{{ $settings->get('groom_mother_name', 'Mrs. DY MOM') }}</p>
+                    </div>
+                    <div class="invitation-family">
+                        <div class="family-label">BRIDE'S PARENTS</div>
+                        <p>{{ $settings->get('bride_father_name', 'Mr. KHIEV VANN') }}</p>
+                        <p>{{ $settings->get('bride_mother_name', 'Mrs. CHUM SOPHATH') }}</p>
+                    </div>
+                </div>
+
+                <div class="invitation-children">
+                    <div class="child-name">
+                        <span>កូនប្រុសនាម</span>
+                        <h3>{{ $settings->get('groom_name_km', 'ឡុន ពេជ្រ') }}</h3>
+                        <p class="english-name">{{ $settings->get('groom_name_en', 'Lun Pech') }}</p>
+                    </div>
+                    <div class="couple-symbol" aria-hidden="true">&amp;</div>
+                    <div class="child-name">
+                        <span>កូនស្រីនាម</span>
+                        <h3>{{ $settings->get('bride_name_km', 'ជួប សុខធីតា') }}</h3>
+                        <p class="english-name">{{ $settings->get('bride_name_en', 'Choub Sokthyda') }}</p>
+                    </div>
+                </div>
+
+                <div class="invitation-meal">
+                    <p>
+                        ពិសារភោជនាហារប្រព្រឹត្តទៅថ្ងៃអាទិត្យ
+                        ១០រោច ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក
+                        ពុទ្ធសករាជ ២៥៧០ ត្រូវនឹងថ្ងៃទី៣ ខែមករា ឆ្នាំ២០២៧
+                        វេលាម៉ោង ៤:៣០ ល្ងាច
+                    </p>
+                    <p class="invitation-address">
+                        ស្ថិតនៅភូមិព្រៃទប់ ឃុំបឹងសាលាខាងជើង
+                        ស្រុកកំពង់ត្រាច ខេត្តកំពត។
+                    </p>
+                </div>
+
+                <div class="invitation-thanks">ដោយមេត្រីភាព សូមអរគុណ!</div>
+
+                <div class="invitation-english">
+                    <div class="english-divider"></div>
+                    <div class="english-title">Invitation</div>
+
+                    <p class="english-parent">
+                        <strong>{{ $settings->get('groom_father_name', 'Mr. DOUNG SIEM') }}</strong><br>
+                        <strong>{{ $settings->get('groom_mother_name', 'Mrs. DY MOM') }}</strong>
+                    </p>
+                    <p class="english-parent">
+                        <strong>{{ $settings->get('bride_father_name', 'Mr. KHIEV VANN') }}</strong><br>
+                        <strong>{{ $settings->get('bride_mother_name', 'Mrs. CHUM SOPHATH') }}</strong>
+                    </p>
+
+                    <p class="english-request">
+                        CORDIALLY REQUEST THE HONOR OF YOUR PRESENCE<br>
+                        ON THE AUSPICIOUS OCCASION OF THE WEDDING CEREMONY<br>
+                        OF OUR CHILDREN
+                    </p>
+
+                    <h3 class="english-couple">
+                        {{ $settings->get('groom_name_en', 'Lun Pech') }}
+                        <span>&amp;</span>
+                        {{ $settings->get('bride_name_en', 'Choub Sokthyda') }}
+                    </h3>
+
+                    <p class="english-location">
+                        ON SUNDAY, JANUARY 3, 2027, AT 4:30 PM<br>
+                        PREY TUB VILLAGE, BEUNG SALA KHANG CHEUNG COMMUNE,<br>
+                        KAMPONG TRACH DISTRICT, KAMPOT PROVINCE
+                    </p>
+                    <p class="english-thanks">(PLEASE SEE MAP) THANK YOU!</p>
+                </div>
+
             </div>
-
-            <p class="intro-message">
-                {{ $settings->get('welcome_message_km', 'ដោយក្តីសោមនស្សរីករាយ យើងខ្ញុំសូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាអធិបតីក្នុងពិធីមង្គលការរបស់យើងខ្ញុំ។') }}
-            </p>
-
-            <div class="couple-names">
-                <div class="couple-name">
-                    <h3>{{ $settings->get('groom_name_en', 'Groom') }}</h3>
-                    <p>{{ $settings->get('groom_name_km', 'កូនកំលោះ') }}</p>
-                </div>
-
-                <div class="couple-and">&</div>
-
-                <div class="couple-name">
-                    <h3>{{ $settings->get('bride_name_en', 'Bride') }}</h3>
-                    <p>{{ $settings->get('bride_name_km', 'កូនក្រមុំ') }}</p>
-                </div>
-            </div>
-
-            <p class="intro-message english">
-                {{ $settings->get('welcome_message_en', 'Together with our families, we joyfully invite you to celebrate our special day.') }}
-            </p>
-
-            @if($settings->get('groom_father_name') || $settings->get('groom_mother_name') || $settings->get('bride_father_name') || $settings->get('bride_mother_name'))
-                <div class="family-details">
-                    @if($settings->get('groom_father_name') || $settings->get('groom_mother_name'))
-                        <div class="family-card">
-                            <h3>Groom's Parents</h3>
-                            @if($settings->get('groom_father_name'))
-                                <p>Father: {{ $settings->get('groom_father_name') }}</p>
-                            @endif
-                            @if($settings->get('groom_mother_name'))
-                                <p>Mother: {{ $settings->get('groom_mother_name') }}</p>
-                            @endif
-                        </div>
-                    @endif
-
-                    @if($settings->get('bride_father_name') || $settings->get('bride_mother_name'))
-                        <div class="family-card">
-                            <h3>Bride's Parents</h3>
-                            @if($settings->get('bride_father_name'))
-                                <p>Father: {{ $settings->get('bride_father_name') }}</p>
-                            @endif
-                            @if($settings->get('bride_mother_name'))
-                                <p>Mother: {{ $settings->get('bride_mother_name') }}</p>
-                            @endif
-                        </div>
-                    @endif
-                </div>
-            @endif
-
-
         </div>
     </section>
 
@@ -1835,31 +965,107 @@
     <section class="section venue" id="venue">
         <div class="container">
             <div class="section-heading">
-                <div class="overline">Where to celebrate</div>
+                <div class="overline">DIRECTION &amp; VENUE MAP</div>
                 <h2 class="english">The Wedding Venue</h2>
-                <p>ទីតាំងប្រារព្ធពិធីមង្គលការ</p>
+                <p>ផែនទី និងទីតាំងប្រារព្ធពិធីអាពាហ៍ពិពាហ៍</p>
             </div>
 
-            <div class="venue-box">
-                <div class="overline">OUR SPECIAL PLACE</div>
-                <div class="venue-name">
-                    {{ $settings->get('wedding_venue', 'Wedding Venue') }}
+            <div class="venue-box venue-box-expanded">
+                <div class="venue-map-heading">
+                    <span class="overline">OUR SPECIAL PLACE</span>
+                    <h3 class="venue-khmer-title">
+                        {{ $settings->get('wedding_venue', 'ទីតាំងប្រារព្ធពិធីមង្គលការ') }}
+                    </h3>
+                    <p class="venue-invitation-text">
+                        សូមគោរពអញ្ជើញភ្ញៀវកិត្តិយសទាំងអស់
+                        អញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស
+                        ក្នុងពិធីអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។
+                    </p>
+                </div>
+
+                <figure class="venue-map-frame">
+                    <img
+                        src="{{ asset('images/wedding-venue-map.png') }}"
+                        alt="ផែនទីណែនាំផ្លូវទៅកាន់ទីតាំងប្រារព្ធពិធីអាពាហ៍ពិពាហ៍"
+                        class="venue-map-image"
+                        loading="lazy">
+                    <figcaption>
+                        ផែនទីគំនូរណែនាំផ្លូវជាទម្រង់រូបភាព។
+                        សូមចុច Google Maps ខាងក្រោមសម្រាប់ទិសដៅពិតប្រាកដ។
+                    </figcaption>
+                </figure>
+
+                <div class="venue-address-card">
+                    <span class="venue-info-label">អាសយដ្ឋានទីតាំងប្រារព្ធពិធី</span>
+                    <p class="venue-address-km">
+                        ភូមិព្រៃទប់ ឃុំបឹងសាលាខាងជើង
+                        ស្រុកកំពង់ត្រាច ខេត្តកំពត
+                    </p>
+                    <p class="venue-address-en">
+                        Prey Tub Village, Beung Sala Khang Cheung Commune,
+                        Kampong Trach District, Kampot Province
+                    </p>
                 </div>
 
                 @if($settings->get('wedding_date'))
-                    <p>
-                        {{ \Illuminate\Support\Carbon::parse($settings->get('wedding_date'))->format('l, d F Y') }}
-                    </p>
+                    <div class="venue-date-card">
+                        <span class="venue-info-label">កាលបរិច្ឆេទ និងពេលវេលា</span>
+                        <p>
+                            {{ \Illuminate\Support\Carbon::parse($settings->get('wedding_date'))->locale('km')->translatedFormat('l ទី d F ឆ្នាំ Y') }}
+                        </p>
+                        <strong>វេលាម៉ោង ៤:៣០ នាទីល្ងាច</strong>
+                    </div>
+                @else
+                    <div class="venue-date-card">
+                        <span class="venue-info-label">កាលបរិច្ឆេទ និងពេលវេលា</span>
+                        <p>ថ្ងៃអាទិត្យ ទី៣ ខែមករា ឆ្នាំ២០២៧</p>
+                        <strong>វេលាម៉ោង ៤:៣០ នាទីល្ងាច</strong>
+                    </div>
                 @endif
 
                 @if($settings->get('google_maps_url'))
-                    <a class="gold-button"
+                    <a class="gold-button venue-map-button"
                        href="{{ $settings->get('google_maps_url') }}"
                        target="_blank"
                        rel="noopener noreferrer">
-                        OPEN GOOGLE MAPS
+                        <span aria-hidden="true">📍</span>
+                        មើលផ្លូវតាម Google Maps
                     </a>
                 @endif
+
+                <div class="venue-contact-block">
+                    <span class="overline">GET IN TOUCH</span>
+                    <h3>ព័ត៌មានទំនាក់ទំនង</h3>
+                    <p>សម្រាប់ព័ត៌មានបន្ថែម សូមទាក់ទងមកយើងខ្ញុំតាម Telegram</p>
+
+                    <div class="venue-telegram-links">
+                        <a class="venue-telegram-link"
+                           href="https://t.me/Pechlp"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="ទាក់ទងឡុន ពេជ្រ តាម Telegram">
+                            <span class="telegram-symbol" aria-hidden="true">➤</span>
+                            <span class="telegram-link-copy">
+                                <small>កូនប្រុស</small>
+                                <strong>ឡុន ពេជ្រ</strong>
+                                <small>@Pechlp</small>
+                            </span>
+                        </a>
+
+                        <a class="venue-telegram-link"
+                           href="https://t.me/ChoupSokthida"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="ទាក់ទងជួប សុខធីតា តាម Telegram">
+                            <span class="telegram-symbol" aria-hidden="true">➤</span>
+                            <span class="telegram-link-copy">
+                                <small>កូនស្រី</small>
+                                <strong>ជួប សុខធីតា</strong>
+                                <small>@ChoupSokthida</small>
+                            </span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -1968,6 +1174,27 @@
                     SUBMIT RSVP · បញ្ជាក់ការចូលរួម
                 </button>
             </form>
+        </div>
+    </section>
+
+
+    <!-- ABA KHQR gift section added; all original Home page sections are retained -->
+    <section class="aba-gift-section" id="aba-gift" aria-labelledby="aba-gift-title">
+        <div class="aba-gift-card">
+            <div class="aba-gift-kicker">Wedding Gift · ABA KHQR</div>
+            <h2 class="aba-gift-title" id="aba-gift-title">ចំណងដៃអាពាហ៍ពិពាហ៍</h2>
+            <p class="aba-gift-description">
+                វត្តមានរបស់លោកអ្នក គឺជាកិត្តិយសដ៏មានតម្លៃបំផុតសម្រាប់យើងខ្ញុំ។
+                ប្រសិនបើលោកអ្នកមានបំណងជូនពរតាមរយៈចំណងដៃ សូមស្កេន ABA KHQR ខាងក្រោម។
+                សូមអរគុណចំពោះក្តីស្រឡាញ់ និងពរជ័យរបស់លោកអ្នក។
+            </p>
+            <div class="aba-gift-image-wrap">
+                <img class="aba-gift-image"
+                     src="{{ asset('images/aba-wedding-qr.webp') }}"
+                     alt="ABA KHQR ចំណងដៃអាពាហ៍ពិពាហ៍ សម្រាប់ SOK THYDA CHOUB និង PECH LUN"
+                     loading="lazy">
+            </div>
+            <p class="aba-gift-note">ABA BANK · KHQR · សូមស្កេន QR Code ដើម្បីផ្ញើចំណងដៃ</p>
         </div>
     </section>
 
