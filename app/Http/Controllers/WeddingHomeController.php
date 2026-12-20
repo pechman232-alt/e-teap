@@ -59,10 +59,11 @@ class WeddingHomeController extends Controller
             ->get();
 
         $coverPhoto = Photo::whereNull('telegram_user_id')
-            ->whereNull('guest_id')
-            ->where('status', 'approved')
-            ->where('is_cover', true)
-            ->first();
+    ->whereNull('guest_id')
+    ->where('status', 'approved')
+    ->where('is_cover', true)
+    ->latest()
+    ->first();
 
         $featuredPhotos = Photo::whereNull('telegram_user_id')
             ->whereNull('guest_id')
