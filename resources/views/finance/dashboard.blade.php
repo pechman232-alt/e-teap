@@ -52,6 +52,8 @@
         </div>
     </div>
 
+    {{-- SHARED OPENING BALANCE --}}
+    @include('finance.partials.opening-balance-card')
 
     {{-- SUMMARY CARDS --}}
     <div class="finance-stats">
@@ -1466,10 +1468,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
     }
 
-    // Initialize Lucide icons
-    if (window.lucide) {
-        window.lucide.createIcons();
+    // Initialize Lucide icons safely, whether the library is already loaded or loads later.
+    function initializeFinanceIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
     }
+
+    initializeFinanceIcons();
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeFinanceIcons, { once: true });
+    } else {
+        initializeFinanceIcons();
+    }
+
+    window.addEventListener('load', initializeFinanceIcons, { once: true });
 
 });
 
