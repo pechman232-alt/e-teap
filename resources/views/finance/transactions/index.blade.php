@@ -226,11 +226,41 @@
 
         </div>
 
-        @if($transactions->hasPages())
-            <div class="pagination-wrap">
-                {{ $transactions->links() }}
+       @if($transactions->hasPages())
+    <div class="pagination-wrap">
+        <div class="custom-pagination">
+            <div class="pagination-info">
+                Showing {{ $transactions->firstItem() }}
+                to {{ $transactions->lastItem() }}
+                of {{ $transactions->total() }} transactions
             </div>
-        @endif
+
+            <div class="pagination-actions">
+                @if($transactions->onFirstPage())
+                    <span class="page-btn disabled">← Previous</span>
+                @else
+                    <a href="{{ $transactions->previousPageUrl() }}"
+                       class="page-btn">← Previous</a>
+                @endif
+
+                @foreach($transactions->getUrlRange(1, $transactions->lastPage()) as $page => $url)
+                    @if($page == $transactions->currentPage())
+                        <span class="page-number active">{{ $page }}</span>
+                    @else
+                        <a href="{{ $url }}" class="page-number">{{ $page }}</a>
+                    @endif
+                @endforeach
+
+                @if($transactions->hasMorePages())
+                    <a href="{{ $transactions->nextPageUrl() }}"
+                       class="page-btn">Next →</a>
+                @else
+                    <span class="page-btn disabled">Next →</span>
+                @endif
+            </div>
+        </div>
+    </div>
+@endif
 
     </div>
 
@@ -409,6 +439,72 @@
     .filter-form {align-items:stretch;}
     .filter-search {flex-basis:100%;}
     .filter-select,.filter-date {flex:1;min-width:0;}
+}
+.pagination-wrap {
+    padding: 18px 20px !important;
+    border-top: 1px solid #f1f5f9;
+}
+
+.custom-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.pagination-info {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.pagination-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.page-btn,
+.page-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    font-size: 12px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.page-number.active {
+    background: #636B2F;
+    border-color: #636B2F;
+    color: #fff;
+}
+
+.page-btn:hover,
+.page-number:hover {
+    background: #f1f0e7;
+    color: #3F4328;
+}
+
+.page-btn.disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+    .custom-pagination {
+        flex-direction: column;
+        align-items: center;
+    }
 }
 </style>
 @endpush
