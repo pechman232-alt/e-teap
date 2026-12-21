@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -11,6 +10,7 @@ use App\Http\Controllers\Admin\CheckInController;
 use App\Http\Controllers\Admin\WeddingEventController;
 use App\Http\Controllers\Admin\WeddingSettingController;
 use App\Http\Controllers\Admin\PhotoController;
+use App\Http\Controllers\Admin\WeddingGiftController;
 
 // Finance Controllers
 use App\Http\Controllers\Finance\DashboardController as FinanceDashboardController;
@@ -23,9 +23,6 @@ use App\Http\Controllers\Finance\ExchangeRateController;
 use App\Http\Controllers\WeddingHomeController;
 use App\Http\Controllers\PublicRsvpController;
 use App\Http\Controllers\PublicInvitationController;
-
-
-use App\Http\Controllers\Admin\WeddingGiftController;
 
 
 /*
@@ -81,7 +78,12 @@ Route::prefix('admin')
 
         Route::middleware(['auth', 'admin'])->group(function () {
 
-            // Admin Dashboard
+            /*
+            |--------------------------------------------------------------------------
+            | Admin Dashboard
+            |--------------------------------------------------------------------------
+            */
+
             Route::get('/dashboard', [DashboardController::class, 'index'])
                 ->name('dashboard');
 
@@ -148,6 +150,13 @@ Route::prefix('admin')
                         ->name('dashboard');
 
 
+                    // Shared Opening Balance Management
+                    Route::post('/opening-balance', [
+                        FinanceDashboardController::class,
+                        'updateOpeningBalance'
+                    ])->name('opening-balance.update');
+
+
                     // Transaction Management
                     Route::resource('transactions', TransactionController::class)
                         ->except(['show']);
@@ -186,9 +195,17 @@ Route::prefix('admin')
                         ->name('exchange-rates.store');
 
                 });
-                // Wedding Gift Register
-                Route::resource('gifts', WeddingGiftController::class)
-                    ->except(['show']);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Wedding Gift Register
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource('gifts', WeddingGiftController::class)
+                ->except(['show']);
+
 
             /*
             |--------------------------------------------------------------------------
