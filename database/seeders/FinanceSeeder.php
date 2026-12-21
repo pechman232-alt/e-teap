@@ -2,16 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\FinanceCategory;
 use App\Models\FinancePaymentMethod;
+use App\Models\User;
+use App\Services\Finance\SharedFinanceService;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class FinanceSeeder extends Seeder
 {
     public function run(): void
     {
-        $users = User::all();
+        $ownerId = SharedFinanceService::OWNER_ID;
+
+        // Ensure the shared finance owner exists.
+        if (! User::whereKey($ownerId)->exists()) {
+            throw new RuntimeException(
+                "Shared Finance owner User ID {$ownerId} does not exist."
+            );
+        }
 
         $incomeCategories = [
             ['name' => 'Salary', 'icon' => 'wallet', 'color' => '#16A34A'],
@@ -42,53 +51,53 @@ class FinanceSeeder extends Seeder
             ['name' => 'Other Bank', 'type' => 'bank', 'icon' => 'credit-card'],
         ];
 
-        foreach ($users as $user) {
+        // Seed shared income categories.
+        foreach ($incomeCategories as $category) {
+            FinanceCategory::firstOrCreate(
+                [
+                    'user_id' => $ownerId,
+                    'name' => $category['name'],
+                    'type' => 'income',
+                ],
+                [
+                    'icon' => $category['icon'],
+                    'color' => $category['color'],
+                    'is_default' => true,
+                    'is_active' => true,
+                ]
+            );
+        }
 
-            foreach ($incomeCategories as $category) {
-                FinanceCategory::firstOrCreate(
-                    [
-                        'user_id' => $user->id,
-                        'name' => $category['name'],
-                        'type' => 'income',
-                    ],
-                    [
-                        'icon' => $category['icon'],
-                        'color' => $category['color'],
-                        'is_default' => true,
-                        'is_active' => true,
-                    ]
-                );
-            }
+        // Seed shared expense categories.
+        foreach ($expenseCategories as $category) {
+            FinanceCategory::firstOrCreate(
+                [
+                    'user_id' => $ownerId,
+                    'name' => $category['name'],
+                    'type' => 'expense',
+                ],
+                [
+                    'icon' => $category['icon'],
+                    'color' => $category['color'],
+                    'is_default' => true,
+                    'is_active' => true,
+                ]
+            );
+        }
 
-            foreach ($expenseCategories as $category) {
-                FinanceCategory::firstOrCreate(
-                    [
-                        'user_id' => $user->id,
-                        'name' => $category['name'],
-                        'type' => 'expense',
-                    ],
-                    [
-                        'icon' => $category['icon'],
-                        'color' => $category['color'],
-                        'is_default' => true,
-                        'is_active' => true,
-                    ]
-                );
-            }
-
-            foreach ($paymentMethods as $method) {
-                FinancePaymentMethod::firstOrCreate(
-                    [
-                        'user_id' => $user->id,
-                        'name' => $method['name'],
-                    ],
-                    [
-                        'type' => $method['type'],
-                        'icon' => $method['icon'],
-                        'is_active' => true,
-                    ]
-                );
-            }
+        // Seed shared payment methods.
+        foreach ($paymentMethods as $method) {
+            FinancePaymentMethod::firstOrCreate(
+                [
+                    'user_id' => $ownerId,
+                    'name' => $method['name'],
+                ],
+                [
+                    'type' => $method['type'],
+                    'icon' => $method['icon'],
+                    'is_active' => true,
+                ]
+            );
         }
     }
 }
