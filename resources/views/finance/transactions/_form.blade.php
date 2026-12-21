@@ -214,7 +214,7 @@
                 </div>
                 <div class="preview-note">
                     <i data-lucide="shield-check"></i>
-                    <span>Your transaction is saved securely to your personal finance account.</span>
+                    <span>Your transaction will be saved to the shared finance account.</span>
                 </div>
             </section>
 

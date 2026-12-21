@@ -77,7 +77,10 @@ class TransactionController extends Controller
         $ownerId = $shared->ownerId();
 
         $categories = FinanceCategory::query()
-            ->where('user_id', $ownerId)
+            ->where(function ($query) use ($ownerId) {
+                $query->whereNull('user_id')
+                    ->orWhere('user_id', $ownerId);
+            })
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -172,7 +175,10 @@ class TransactionController extends Controller
         $ownerId = $shared->ownerId();
 
         $categories = FinanceCategory::query()
-            ->where('user_id', $ownerId)
+            ->where(function ($query) use ($ownerId) {
+                $query->whereNull('user_id')
+                    ->orWhere('user_id', $ownerId);
+            })
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -299,7 +305,10 @@ class TransactionController extends Controller
                 'required',
                 'integer',
                 Rule::exists('finance_categories', 'id')
-                    ->where('user_id', $ownerId)
+                    ->where(function ($query) use ($ownerId) {
+                        $query->whereNull('user_id')
+                            ->orWhere('user_id', $ownerId);
+                    })
                     ->where('is_active', true),
             ],
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Finance;
 use App\Http\Controllers\Controller;
 use App\Services\Finance\SharedFinanceService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -15,11 +16,29 @@ class ReportController extends Controller
     ) {
         $shared->authorize();
 
-        $period = $request->input('period', 'month');
-        $from = $request->input('from');
-        $to = $request->input('to');
+        $validated = $request->validate([
+            'period' => [
+                'nullable',
+                Rule::in(['today', 'week', 'month', 'year']),
+            ],
+            'from' => [
+                'nullable',
+                'required_with:to',
+                'date',
+            ],
+            'to' => [
+                'nullable',
+                'required_with:from',
+                'date',
+                'after_or_equal:from',
+            ],
+        ]);
 
-        if (!$from || !$to) {
+        $period = $validated['period'] ?? 'month';
+        $from = $validated['from'] ?? null;
+        $to = $validated['to'] ?? null;
+
+        if (!$from && !$to) {
             [$from, $to] = match ($period) {
                 'today' => [
                     now()->toDateString(),

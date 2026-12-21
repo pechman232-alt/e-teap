@@ -97,6 +97,7 @@
                         <th>CATEGORY</th>
                         <th>DATE</th>
                         <th>PAYMENT METHOD</th>
+                        <th>CREATED BY</th>
                         <th class="text-end">AMOUNT</th>
                         <th class="text-center">ACTION</th>
                     </tr>
@@ -136,6 +137,10 @@
                             </td>
 
                             <td>{{ $transaction->paymentMethod?->name ?? '—' }}</td>
+
+                            <td>
+                                {{ $transaction->user?->name ?? 'Unknown' }}
+                            </td>
 
                             <td class="text-end">
                                 <strong class="{{ $transaction->type === 'income' ? 'text-success' : 'text-danger' }}">
@@ -199,7 +204,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="7">
+                            <td colspan="8">
                                 <div class="transaction-empty">
                                     <i data-lucide="receipt-text"></i>
                                     <h4>No transactions found</h4>

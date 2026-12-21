@@ -37,9 +37,9 @@
     </div>
 
     <section class="fr-card fr-table-card"><div class="fr-card-head"><div><h3>Transactions</h3><p>{{ \Carbon\Carbon::parse($from)->format('d M Y') }} – {{ \Carbon\Carbon::parse($to)->format('d M Y') }}</p></div></div>
-        <div class="fr-table-wrap"><table class="fr-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Payment</th><th>Type</th><th class="text-end">USD Amount</th></tr></thead><tbody>
-        @forelse($transactions as $transaction)<tr><td>{{ $transaction->transaction_date?->format('d M Y') }}</td><td>{{ $transaction->description ?: ucfirst($transaction->type) }}</td><td>{{ $transaction->category?->name ?? '—' }}</td><td>{{ $transaction->paymentMethod?->name ?? '—' }}</td><td><span class="fr-pill {{ $transaction->type }}">{{ ucfirst($transaction->type) }}</span></td><td class="text-end fw-bold {{ $transaction->type==='income'?'positive':'negative' }}">{{ $transaction->type==='income'?'+':'−' }}${{ number_format($transaction->amount_usd_snapshot,2) }}</td></tr>
-        @empty<tr><td colspan="6" class="fr-empty">No transactions in this date range.</td></tr>@endforelse
+        <div class="fr-table-wrap"><table class="fr-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Payment</th><th>Created By</th><th>Type</th><th class="text-end">USD Amount</th></tr></thead><tbody>
+        @forelse($transactions as $transaction)<tr><td>{{ $transaction->transaction_date?->format('d M Y') }}</td><td>{{ $transaction->description ?: ucfirst($transaction->type) }}</td><td>{{ $transaction->category?->name ?? '—' }}</td><td>{{ $transaction->paymentMethod?->name ?? '—' }}</td><td>{{ $transaction->user?->name ?? 'Unknown' }}</td><td><span class="fr-pill {{ $transaction->type }}">{{ ucfirst($transaction->type) }}</span></td><td class="text-end fw-bold {{ $transaction->type==='income'?'positive':'negative' }}">{{ $transaction->type==='income'?'+':'−' }}${{ number_format($transaction->amount_usd_snapshot,2) }}</td></tr>
+        @empty<tr><td colspan="7" class="fr-empty">No transactions in this date range.</td></tr>@endforelse
         </tbody></table></div><div class="fr-pagination">{{ $transactions->links() }}</div>
     </section>
 </div>
