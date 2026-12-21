@@ -1,9 +1,8 @@
-
 @extends('layouts.admin')
 
 @section('title', 'Finance Dashboard')
 @section('page-title', 'Finance Overview')
-@section('page-subtitle', 'Your personal financial overview at a glance.')
+@section('page-subtitle', 'A shared overview of income, expenses and savings for both administrators.')
 
 @section('content')
 
@@ -28,10 +27,10 @@
         <div>
             <div class="finance-eyebrow">
                 <span class="status-dot"></span>
-                PERSONAL FINANCE
+                SHARED WEDDING FINANCE
             </div>
             <h2>Financial Overview</h2>
-            <p>Monitor your money, manage expenses and build better savings habits.</p>
+            <p>Track shared income, expenses and savings across both administrators.</p>
         </div>
 
         <div class="finance-intro-actions">
@@ -302,6 +301,7 @@
                             <th>CATEGORY</th>
                             <th>DATE</th>
                             <th>PAYMENT METHOD</th>
+                            <th>RECORDED BY</th>
                             <th class="amount-column">AMOUNT</th>
                         </tr>
                     </thead>
@@ -366,6 +366,13 @@
                                 </td>
 
 
+                                {{-- Recorded By --}}
+                                <td>
+                                    <span class="payment-method">
+                                        {{ $transaction->user?->name ?? 'Unknown' }}
+                                    </span>
+                                </td>
+
                                 {{-- Amount --}}
                                 <td class="amount-column">
 
@@ -396,8 +403,8 @@
 
     {{-- FOOTER --}}
     <div class="finance-footer">
-        <span>Finance Tracker</span>
-        <span>Personal Financial Management</span>
+        <span>Shared Finance Tracker</span>
+        <span>Shared Wedding Financial Management</span>
     </div>
 
 </div>
@@ -985,7 +992,7 @@
 .transaction-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 700px;
+    min-width: 820px;
 }
 
 .transaction-table thead {

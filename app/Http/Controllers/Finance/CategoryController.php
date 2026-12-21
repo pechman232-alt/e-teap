@@ -4,21 +4,23 @@ namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Models\FinanceCategory;
-use App\Models\FinanceTransaction;
+use App\Services\Finance\SharedFinanceService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
     /**
-     * Display all default and user's categories.
+     * Display shared and default categories.
      */
-    public function index(Request $request)
+    public function index(SharedFinanceService $shared)
     {
+        $shared->authorize();
+
         $categories = FinanceCategory::query()
-            ->where(function ($query) use ($request) {
+            ->where(function ($query) use ($shared) {
                 $query->whereNull('user_id')
-                    ->orWhere('user_id', $request->user()->id);
+                    ->orWhere('user_id', $shared->ownerId());
             })
             ->orderBy('type')
             ->orderBy('name')
@@ -28,13 +30,17 @@ class CategoryController extends Controller
     }
 
     /**
-     * Store a new category.
+     * Store a shared category.
      */
-    public function store(Request $request)
-    {
+    public function store(
+        Request $request,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
+
         $data = $this->validated($request);
 
-        $data['user_id'] = $request->user()->id;
+        $data['user_id'] = $shared->ownerId();
         $data['is_default'] = false;
         $data['is_active'] = true;
 
@@ -47,11 +53,15 @@ class CategoryController extends Controller
     }
 
     /**
-     * Update an existing category.
+     * Update a shared category.
      */
-    public function update(Request $request, FinanceCategory $category)
-    {
-        $this->authorizeCategory($request, $category);
+    public function update(
+        Request $request,
+        FinanceCategory $category,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
+        $this->authorizeCategory($category, $shared);
 
         abort_if(
             $category->is_default,
@@ -70,11 +80,14 @@ class CategoryController extends Controller
     }
 
     /**
-     * Delete a category.
+     * Delete a shared category.
      */
-    public function destroy(Request $request, FinanceCategory $category)
-    {
-        $this->authorizeCategory($request, $category);
+    public function destroy(
+        FinanceCategory $category,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
+        $this->authorizeCategory($category, $shared);
 
         abort_if(
             $category->is_default,
@@ -82,8 +95,8 @@ class CategoryController extends Controller
             'Default categories cannot be deleted.'
         );
 
-        $hasTransactions = FinanceTransaction::query()
-            ->where('user_id', $request->user()->id)
+        // Check transactions created by BOTH admins.
+        $hasTransactions = $shared->transactions()
             ->where('category_id', $category->id)
             ->exists();
 
@@ -103,11 +116,14 @@ class CategoryController extends Controller
     }
 
     /**
-     * Activate or deactivate a category.
+     * Activate or deactivate a shared category.
      */
-    public function toggle(Request $request, FinanceCategory $category)
-    {
-        $this->authorizeCategory($request, $category);
+    public function toggle(
+        FinanceCategory $category,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
+        $this->authorizeCategory($category, $shared);
 
         abort_if(
             $category->is_default,
@@ -155,7 +171,6 @@ class CategoryController extends Controller
             ],
         ]);
 
-        // Prevent NULL values in database.
         $data['icon'] = filled($data['icon'] ?? null)
             ? $data['icon']
             : 'wallet';
@@ -168,14 +183,15 @@ class CategoryController extends Controller
     }
 
     /**
-     * Verify category ownership.
+     * Only shared-owner categories can be managed.
+     * Global default categories remain visible but protected.
      */
     private function authorizeCategory(
-        Request $request,
-        FinanceCategory $category
+        FinanceCategory $category,
+        SharedFinanceService $shared
     ): void {
         abort_unless(
-            (int) $category->user_id === (int) $request->user()->id,
+            (int) $category->user_id === $shared->ownerId(),
             403,
             'You are not authorized to manage this category.'
         );

@@ -7,6 +7,7 @@ use App\Models\FinanceCategory;
 use App\Models\FinancePaymentMethod;
 use App\Models\FinanceTransaction;
 use App\Services\Finance\CurrencyService;
+use App\Services\Finance\SharedFinanceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -15,13 +16,14 @@ use Illuminate\Validation\ValidationException;
 
 class TransactionController extends Controller
 {
-    public function index(Request $request)
-    {
-        $user = $request->user();
+    public function index(
+        Request $request,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
 
-        $query = FinanceTransaction::query()
-            ->where('user_id', $user->id)
-            ->with(['category', 'paymentMethod']);
+        $query = $shared->transactions()
+            ->with(['category', 'paymentMethod', 'user']);
 
         if ($request->filled('type')) {
             $query->where('type', $request->input('type'));
@@ -47,7 +49,7 @@ class TransactionController extends Controller
             $query->whereDate('transaction_date', '<=', $request->input('to'));
         }
 
-        $transactions = $query
+        $transactions = (clone $query)
             ->orderByDesc('transaction_date')
             ->orderByDesc('id')
             ->paginate(12)
@@ -68,18 +70,20 @@ class TransactionController extends Controller
         ));
     }
 
-    public function create(Request $request)
+    public function create(SharedFinanceService $shared)
     {
-        $user = $request->user();
+        $shared->authorize();
+
+        $ownerId = $shared->ownerId();
 
         $categories = FinanceCategory::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $ownerId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
 
         $paymentMethods = FinancePaymentMethod::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $ownerId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -90,14 +94,20 @@ class TransactionController extends Controller
         ));
     }
 
-    public function store(Request $request, CurrencyService $currencyService)
-    {
-        $user = $request->user();
+    public function store(
+        Request $request,
+        CurrencyService $currencyService,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
 
-        $data = $this->validateTransaction($request, $user->id);
+        $user = $request->user();
+        $ownerId = $shared->ownerId();
+
+        $data = $this->validateTransaction($request, $ownerId);
 
         $category = FinanceCategory::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $ownerId)
             ->findOrFail($data['category_id']);
 
         if ($category->type !== $data['type']) {
@@ -106,7 +116,7 @@ class TransactionController extends Controller
             ]);
         }
 
-        $rate = $currencyService->getRate($user, $data['currency']);
+        $rate = $currencyService->getRate('USD', 'KHR');
 
         $amountUsd = $currencyService->toUsd(
             (float) $data['amount'],
@@ -149,23 +159,26 @@ class TransactionController extends Controller
             ->with('success', 'Transaction added successfully.');
     }
 
-    public function edit(Request $request, int $transaction)
-    {
-        $user = $request->user();
+    public function edit(
+        int $transaction,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
 
-        $transaction = FinanceTransaction::query()
-            ->where('user_id', $user->id)
+        $transaction = $shared->transactions()
             ->with(['category', 'paymentMethod'])
             ->findOrFail($transaction);
 
+        $ownerId = $shared->ownerId();
+
         $categories = FinanceCategory::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $ownerId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
 
         $paymentMethods = FinancePaymentMethod::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $ownerId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -180,18 +193,21 @@ class TransactionController extends Controller
     public function update(
         Request $request,
         int $transaction,
-        CurrencyService $currencyService
+        CurrencyService $currencyService,
+        SharedFinanceService $shared
     ) {
-        $user = $request->user();
+        $shared->authorize();
 
-        $transaction = FinanceTransaction::query()
-            ->where('user_id', $user->id)
+        $user = $request->user();
+        $ownerId = $shared->ownerId();
+
+        $transaction = $shared->transactions()
             ->findOrFail($transaction);
 
-        $data = $this->validateTransaction($request, $user->id);
+        $data = $this->validateTransaction($request, $ownerId);
 
         $category = FinanceCategory::query()
-            ->where('user_id', $user->id)
+            ->where('user_id', $ownerId)
             ->findOrFail($data['category_id']);
 
         if ($category->type !== $data['type']) {
@@ -200,7 +216,7 @@ class TransactionController extends Controller
             ]);
         }
 
-        $rate = $currencyService->getRate($user, $data['currency']);
+        $rate = $currencyService->getRate('USD', 'KHR');
 
         $amountUsd = $currencyService->toUsd(
             (float) $data['amount'],
@@ -213,7 +229,7 @@ class TransactionController extends Controller
 
         if ($request->hasFile('attachment')) {
             $attachmentPath = $request->file('attachment')
-                ->store("finance/{$user->id}/receipts", 'public');
+                ->store("finance/{$transaction->user_id}/receipts", 'public');
         }
 
         DB::transaction(function () use (
@@ -247,10 +263,13 @@ class TransactionController extends Controller
             ->with('success', 'Transaction updated successfully.');
     }
 
-    public function destroy(Request $request, int $transaction)
-    {
-        $transaction = FinanceTransaction::query()
-            ->where('user_id', $request->user()->id)
+    public function destroy(
+        int $transaction,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
+
+        $transaction = $shared->transactions()
             ->findOrFail($transaction);
 
         $attachmentPath = $transaction->attachment_path;
@@ -266,8 +285,10 @@ class TransactionController extends Controller
             ->with('success', 'Transaction deleted successfully.');
     }
 
-    private function validateTransaction(Request $request, int $userId): array
-    {
+    private function validateTransaction(
+        Request $request,
+        int $ownerId
+    ): array {
         return $request->validate([
             'type' => [
                 'required',
@@ -278,7 +299,7 @@ class TransactionController extends Controller
                 'required',
                 'integer',
                 Rule::exists('finance_categories', 'id')
-                    ->where('user_id', $userId)
+                    ->where('user_id', $ownerId)
                     ->where('is_active', true),
             ],
 
@@ -286,7 +307,7 @@ class TransactionController extends Controller
                 'nullable',
                 'integer',
                 Rule::exists('finance_payment_methods', 'id')
-                    ->where('user_id', $userId)
+                    ->where('user_id', $ownerId)
                     ->where('is_active', true),
             ],
 

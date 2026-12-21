@@ -3,20 +3,23 @@
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
-use App\Models\FinanceTransaction;
+use App\Services\Finance\SharedFinanceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
-    {
-        $user = $request->user();
+    public function index(
+        Request $request,
+        SharedFinanceService $shared
+    ) {
+        // Allow both authorized admins to access shared finance.
+        $shared->authorize();
 
-        $transactions = FinanceTransaction::query()
-            ->where('user_id', $user->id);
+        // Transactions created by either admin.
+        $transactions = $shared->transactions();
 
-        // All-time totals (converted to USD)
+        // All-time totals (converted to USD).
         $totalIncome = (clone $transactions)
             ->where('type', 'income')
             ->sum('amount_usd_snapshot');
@@ -27,7 +30,7 @@ class DashboardController extends Controller
 
         $totalBalance = $totalIncome - $totalExpenses;
 
-        // Current month totals
+        // Current month totals.
         $monthStart = Carbon::now()->startOfMonth()->toDateString();
         $monthEnd = Carbon::now()->endOfMonth()->toDateString();
 
@@ -43,15 +46,15 @@ class DashboardController extends Controller
 
         $monthlySavings = $monthlyIncome - $monthlyExpenses;
 
-        // Recent transactions
+        // Recent transactions from both admins.
         $recentTransactions = (clone $transactions)
-            ->with(['category', 'paymentMethod'])
-            ->latest('transaction_date')
-            ->latest('id')
+            ->with(['category', 'paymentMethod', 'user'])
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
             ->limit(8)
             ->get();
 
-        // Last 6 months chart
+        // Last 6 months chart.
         $chartLabels = [];
         $chartIncome = [];
         $chartExpenses = [];

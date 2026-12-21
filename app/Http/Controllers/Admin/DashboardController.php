@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Guest;
 use App\Models\Photo;
 use App\Models\WeddingEvent;
+use App\Services\Finance\SharedFinanceService;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(SharedFinanceService $shared)
     {
+        $shared->authorize();
+
         // Guest statistics: people count
         $totalGuests = Guest::sum('guest_count');
 
@@ -26,7 +29,6 @@ class DashboardController extends Controller
         $checkedInGuests = Guest::whereNotNull('checked_in_at')
             ->sum('guest_count');
 
-        // Check-in progress percentage
         $checkInRate = $confirmedGuests > 0
             ? round(($checkedInGuests / $confirmedGuests) * 100, 1)
             : 0;
@@ -77,7 +79,7 @@ class DashboardController extends Controller
                     ->count(),
             ]);
 
-        // Guest distribution percentages (confirmed people)
+        // Guest distribution percentages
         $confirmedSideTotal = $groomConfirmedPeople + $brideConfirmedPeople;
 
         $groomDistributionRate = $confirmedSideTotal > 0
@@ -99,7 +101,7 @@ class DashboardController extends Controller
         $expectedGuests = $confirmedGuests;
         $remainingGuests = max(0, $expectedGuests - $checkedInGuests);
 
-        // Photo upload activity: last 7 days, including today
+        // Photo upload activity
         $photoUploadTrend = collect(range(6, 1))
             ->map(function ($daysAgo) {
                 $date = now()->subDays($daysAgo);
@@ -131,6 +133,29 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Shared Finance: combined transactions from Admin 1 and Admin 2
+        // Wedding Gifts are intentionally excluded from Finance.
+        $financeQuery = $shared->transactions();
+
+        $financeTotalIncome = (clone $financeQuery)
+            ->where('type', 'income')
+            ->sum('amount_usd_snapshot');
+
+        $financeTotalExpenses = (clone $financeQuery)
+            ->where('type', 'expense')
+            ->sum('amount_usd_snapshot');
+
+        $financeBalance = $financeTotalIncome - $financeTotalExpenses;
+
+        $financeTransactionCount = (clone $financeQuery)->count();
+
+        $financeRecentTransactions = (clone $financeQuery)
+            ->with(['category', 'paymentMethod', 'user'])
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->take(5)
+            ->get();
+
         return view('admin.dashboard', compact(
             'totalGuests',
             'confirmedGuests',
@@ -157,7 +182,12 @@ class DashboardController extends Controller
             'pendingPhotos',
             'approvedPhotos',
             'recentGuests',
-            'upcomingEvents'
+            'upcomingEvents',
+            'financeTotalIncome',
+            'financeTotalExpenses',
+            'financeBalance',
+            'financeTransactionCount',
+            'financeRecentTransactions'
         ));
     }
 }

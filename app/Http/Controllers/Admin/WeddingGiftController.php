@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guest;
-use App\Models\FinanceCategory;
 use App\Models\FinanceExchangeRate;
 use App\Models\FinancePaymentMethod;
-use App\Models\FinanceTransaction;
 use App\Models\WeddingGift;
+use App\Services\Finance\SharedFinanceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,7 +27,7 @@ class WeddingGiftController extends Controller
 
             $query->whereHas('guest', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
@@ -40,7 +39,8 @@ class WeddingGiftController extends Controller
             $query->whereDate('gift_date', '<=', $request->to);
         }
 
-        $gifts = $query->latest('gift_date')
+        $gifts = $query
+            ->latest('gift_date')
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -56,11 +56,9 @@ class WeddingGiftController extends Controller
         return view('admin.gifts.index', compact('gifts', 'summary'));
     }
 
-    public function create()
+    public function create(SharedFinanceService $shared)
     {
-        $guests = Guest::whereDoesntHave('photos') // replaced below by gift exclusion
-            ->orderBy('full_name')
-            ->get(['id', 'full_name', 'phone', 'guest_side']);
+        $shared->authorize();
 
         $alreadyGifted = WeddingGift::pluck('guest_id')->all();
 
@@ -68,7 +66,8 @@ class WeddingGiftController extends Controller
             ->orderBy('full_name')
             ->get(['id', 'full_name', 'phone', 'guest_side']);
 
-        $paymentMethods = FinancePaymentMethod::where('user_id', auth()->id())
+        $paymentMethods = FinancePaymentMethod::query()
+            ->where('user_id', $shared->ownerId())
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -79,14 +78,18 @@ class WeddingGiftController extends Controller
         ));
     }
 
-    public function store(Request $request)
-    {
+    public function store(
+        Request $request,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
+
         $data = $this->validateGift($request);
 
-        DB::transaction(function () use ($request, $data) {
+        DB::transaction(function () use ($request, $data, $shared) {
             $userId = $request->user()->id;
 
-            // Existing guest or create new guest
+            // Existing guest or create a new guest.
             if ($request->filled('new_guest_name')) {
                 $request->validate([
                     'new_guest_name' => ['required', 'string', 'max:255'],
@@ -113,7 +116,7 @@ class WeddingGiftController extends Controller
                 ]);
             }
 
-            $rate = $this->currentExchangeRate($userId);
+            $rate = $this->currentExchangeRate();
 
             $amountUsd = (float) ($data['amount_usd'] ?? 0);
             $amountKhr = (float) ($data['amount_khr'] ?? 0);
@@ -129,47 +132,17 @@ class WeddingGiftController extends Controller
                 ]);
             }
 
-            $category = FinanceCategory::firstOrCreate(
-                [
-                    'user_id' => $userId,
-                    'name' => 'Wedding Gift',
-                    'type' => 'income',
-                ],
-                [
-                    'icon' => 'gift',
-                    'color' => '#16A34A',
-                    'is_default' => false,
-                    'is_active' => true,
-                ]
+            $paymentMethod = $this->findSharedPaymentMethod(
+                $data['payment_method_id'] ?? null,
+                $shared
             );
 
-            $paymentMethod = null;
-
-            if (!empty($data['payment_method_id'])) {
-                $paymentMethod = FinancePaymentMethod::where('user_id', $userId)
-                    ->where('is_active', true)
-                    ->findOrFail($data['payment_method_id']);
-            }
-
-            // Create one Finance Income
-            $transaction = FinanceTransaction::create([
-                'user_id' => $userId,
-                'category_id' => $category->id,
-                'payment_method_id' => $paymentMethod?->id,
-                'type' => 'income',
-                'amount' => $totalUsd,
-                'currency' => 'USD',
-                'exchange_rate_snapshot' => 1,
-                'amount_usd_snapshot' => $totalUsd,
-                'transaction_date' => $data['gift_date'],
-                'description' => 'Wedding Gift - ' . $guest->full_name,
-            ]);
-
+            // Wedding Gift is stored ONLY in the wedding_gifts table.
+            // No FinanceCategory or FinanceTransaction is created.
             WeddingGift::create([
                 'user_id' => $userId,
                 'guest_id' => $guest->id,
                 'payment_method_id' => $paymentMethod?->id,
-                'finance_transaction_id' => $transaction->id,
                 'amount_usd' => $amountUsd,
                 'amount_khr' => $amountKhr,
                 'exchange_rate_snapshot' => $rate,
@@ -184,11 +157,15 @@ class WeddingGiftController extends Controller
             ->with('success', 'Wedding gift recorded successfully.');
     }
 
-    public function edit(WeddingGift $gift)
-    {
+    public function edit(
+        WeddingGift $gift,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
         $this->authorizeGift($gift);
 
-        $paymentMethods = FinancePaymentMethod::where('user_id', auth()->id())
+        $paymentMethods = FinancePaymentMethod::query()
+            ->where('user_id', $shared->ownerId())
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -199,21 +176,26 @@ class WeddingGiftController extends Controller
         ));
     }
 
-    public function update(Request $request, WeddingGift $gift)
-    {
+    public function update(
+        Request $request,
+        WeddingGift $gift,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
         $this->authorizeGift($gift);
 
         $data = $this->validateGift($request, false);
 
-        DB::transaction(function () use ($request, $gift, $data) {
-            $userId = $request->user()->id;
-
-            $rate = $this->currentExchangeRate($userId);
+        DB::transaction(function () use ($data, $gift, $shared) {
+            $rate = $this->currentExchangeRate();
 
             $amountUsd = (float) ($data['amount_usd'] ?? 0);
             $amountKhr = (float) ($data['amount_khr'] ?? 0);
 
-            $totalUsd = round($amountUsd + ($amountKhr / $rate), 2);
+            $totalUsd = round(
+                $amountUsd + ($amountKhr / $rate),
+                2
+            );
 
             if ($totalUsd <= 0) {
                 throw ValidationException::withMessages([
@@ -221,18 +203,15 @@ class WeddingGiftController extends Controller
                 ]);
             }
 
-            $paymentMethodId = null;
+            $paymentMethod = $this->findSharedPaymentMethod(
+                $data['payment_method_id'] ?? null,
+                $shared
+            );
 
-            if (!empty($data['payment_method_id'])) {
-                $method = FinancePaymentMethod::where('user_id', $userId)
-                    ->where('is_active', true)
-                    ->findOrFail($data['payment_method_id']);
-
-                $paymentMethodId = $method->id;
-            }
-
+            // Update ONLY the WeddingGift record.
+            // Existing Finance transaction links are not modified.
             $gift->update([
-                'payment_method_id' => $paymentMethodId,
+                'payment_method_id' => $paymentMethod?->id,
                 'amount_usd' => $amountUsd,
                 'amount_khr' => $amountKhr,
                 'exchange_rate_snapshot' => $rate,
@@ -240,51 +219,6 @@ class WeddingGiftController extends Controller
                 'gift_date' => $data['gift_date'],
                 'notes' => $data['notes'] ?? null,
             ]);
-
-            $transaction = $gift->financeTransaction;
-
-            if ($transaction) {
-                $transaction->update([
-                    'payment_method_id' => $paymentMethodId,
-                    'amount' => $totalUsd,
-                    'currency' => 'USD',
-                    'exchange_rate_snapshot' => 1,
-                    'amount_usd_snapshot' => $totalUsd,
-                    'transaction_date' => $data['gift_date'],
-                    'description' => 'Wedding Gift - ' . $gift->guest->full_name,
-                ]);
-            } else {
-                $category = FinanceCategory::firstOrCreate(
-                    [
-                        'user_id' => $userId,
-                        'name' => 'Wedding Gift',
-                        'type' => 'income',
-                    ],
-                    [
-                        'icon' => 'gift',
-                        'color' => '#16A34A',
-                        'is_default' => false,
-                        'is_active' => true,
-                    ]
-                );
-
-                $transaction = FinanceTransaction::create([
-                    'user_id' => $userId,
-                    'category_id' => $category->id,
-                    'payment_method_id' => $paymentMethodId,
-                    'type' => 'income',
-                    'amount' => $totalUsd,
-                    'currency' => 'USD',
-                    'exchange_rate_snapshot' => 1,
-                    'amount_usd_snapshot' => $totalUsd,
-                    'transaction_date' => $data['gift_date'],
-                    'description' => 'Wedding Gift - ' . $gift->guest->full_name,
-                ]);
-
-                $gift->update([
-                    'finance_transaction_id' => $transaction->id,
-                ]);
-            }
         });
 
         return redirect()
@@ -292,25 +226,26 @@ class WeddingGiftController extends Controller
             ->with('success', 'Wedding gift updated successfully.');
     }
 
-    public function destroy(WeddingGift $gift)
-    {
+    public function destroy(
+        WeddingGift $gift,
+        SharedFinanceService $shared
+    ) {
+        $shared->authorize();
         $this->authorizeGift($gift);
 
-        DB::transaction(function () use ($gift) {
-            if ($gift->financeTransaction) {
-                $gift->financeTransaction->delete();
-            }
-
-            $gift->delete();
-        });
+        // Delete ONLY the wedding gift record.
+        // Do not delete any linked Finance transaction.
+        $gift->delete();
 
         return redirect()
             ->route('admin.gifts.index')
             ->with('success', 'Wedding gift deleted successfully.');
     }
 
-    private function validateGift(Request $request, bool $requireGuest = true): array
-    {
+    private function validateGift(
+        Request $request,
+        bool $requireGuest = true
+    ): array {
         $rules = [
             'amount_usd' => ['nullable', 'numeric', 'min:0'],
             'amount_khr' => ['nullable', 'numeric', 'min:0'],
@@ -320,15 +255,34 @@ class WeddingGiftController extends Controller
         ];
 
         if ($requireGuest) {
-            $rules['guest_id'] = ['nullable', 'required_without:new_guest_name', 'exists:guests,id'];
+            $rules['guest_id'] = [
+                'nullable',
+                'required_without:new_guest_name',
+                'exists:guests,id',
+            ];
         }
 
         return $request->validate($rules);
     }
 
-    private function currentExchangeRate(int $userId): float
+    private function findSharedPaymentMethod(
+        mixed $paymentMethodId,
+        SharedFinanceService $shared
+    ): ?FinancePaymentMethod {
+        if (empty($paymentMethodId)) {
+            return null;
+        }
+
+        return FinancePaymentMethod::query()
+            ->where('user_id', $shared->ownerId())
+            ->where('is_active', true)
+            ->findOrFail($paymentMethodId);
+    }
+
+    private function currentExchangeRate(): float
     {
-        $record = FinanceExchangeRate::where('user_id', $userId)
+        $record = FinanceExchangeRate::query()
+            ->where('user_id', SharedFinanceService::OWNER_ID)
             ->where('base_currency', 'USD')
             ->where('target_currency', 'KHR')
             ->whereDate('effective_date', '<=', today())
@@ -338,7 +292,7 @@ class WeddingGiftController extends Controller
 
         if (!$record || (float) $record->rate <= 0) {
             throw ValidationException::withMessages([
-                'amount_khr' => 'Please configure a valid USD/KHR exchange rate first.',
+                'amount_khr' => 'Please configure a valid shared USD/KHR exchange rate first.',
             ]);
         }
 
@@ -347,7 +301,10 @@ class WeddingGiftController extends Controller
 
     private function authorizeGift(WeddingGift $gift): void
     {
-        abort_unless($gift->user_id === auth()->id(), 403);
+        abort_unless(
+            (int) $gift->user_id === (int) auth()->id(),
+            403
+        );
     }
 
     private function generateInvitationCode(): string
